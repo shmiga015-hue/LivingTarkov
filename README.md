@@ -13,4 +13,4 @@ Place bin/Release/net10.0/LivingTarkov.dll and LICENSE.txt in BepInEx/plugins/Li
 
 ## Scope
 
-Local combat decisions use existing game tactics, group information and movement checks. The plugin can assist a stationary NPC with an existing cover destination. The game controls final movement. Autonomous roaming, voluntary alliances, voice and persistent NPC memory are disabled. Configuration is available under Advanced AI. Close the game and remove the LivingTarkov plugin folder to uninstall.
+Local combat decisions use existing game tactics, group information and movement checks. The plugin can assist a stationary NPC with an existing cover destination. The game controls final movement. Configuration is available under Advanced AI. Close the game and remove the LivingTarkov plugin folder to uninstall.
