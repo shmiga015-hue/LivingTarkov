@@ -12,7 +12,7 @@ using BotCurrentTactic = global::BotsGroup.BotCurrentTactic;
 namespace LivingTarkov.Core;
 // SPTushonka 5 / IL2CPP. The GameWorld event runs on the Unity thread.
 // This supplements the game's native AI instead of replacing its brain.
-public static class TacticalIntegration
+public static partial class TacticalIntegration
 {
     private const double TickInterval = 0.25;
     private const int PlayersPerTick = 3;
@@ -37,20 +37,13 @@ public static class TacticalIntegration
         Mobile
     }
 
-    private static int _leadersElected, _leaderReplacements, _leaderDeaths, _groupChecks, _groupSkipped, _alliedOffers,
-        _alliedJoined, _alliedLeft, _alliedSolo, _alliedFollowGoals, _alliedFollowArrived, _guardedLeaders,
-        _balancedLeaders, _mobileLeaders, _commandWindows, _leaderMoves, _subordinateMoves, _cachedLootIdle,
-        _nativeDecisionFallback, _nativeBusyMoves, _nativeOverrides, _nativeRouteConfirmed, _dormantPaths;
+    private static int _leadersElected, _leaderReplacements, _leaderDeaths, _groupChecks, _groupSkipped, _alliedOffers, _alliedJoined, _alliedLeft, _alliedSolo, _alliedFollowGoals, _alliedFollowArrived, _guardedLeaders, _balancedLeaders, _mobileLeaders, _commandWindows, _leaderMoves, _subordinateMoves, _cachedLootIdle, _nativeDecisionFallback, _nativeBusyMoves, _nativeOverrides, _nativeRouteConfirmed, _dormantPaths;
     private static double _nextAllianceSearch;
     private static bool _requestSensorFailed;
     private static bool DirectNavigation => false;
 
     private static bool _directSensorFailed, _corePointSensorFailed, _subPointSensorFailed;
-    private static int _directCalls, _directAccepted, _directPartial, _directInvalid, _directStarted, _directArrived,
-        _directInterrupted, _directStalled, _directFaults, _directDeferred, _localStarted, _localWatchSamples,
-        _localWatchFaults, _subPointSamples, _subPointSelected, _coreQueries, _coreCandidates, _coreSelected,
-        _coreAccepted, _coreArrived, _allyStale, _allyRoster, _allySide, _allyRange, _allyHostile, _allyUnconfirmed,
-        _allyLeaderBusy;
+    private static int _directCalls, _directAccepted, _directPartial, _directInvalid, _directStarted, _directArrived, _directInterrupted, _directStalled, _directFaults, _directDeferred, _localStarted, _localWatchSamples, _localWatchFaults, _subPointSamples, _subPointSelected, _coreQueries, _coreCandidates, _coreSelected, _coreAccepted, _coreArrived, _allyStale, _allyRoster, _allySide, _allyRange, _allyHostile, _allyUnconfirmed, _allyLeaderBusy;
     private const int MaxLocalWatches = 4;
     private static readonly List<(BotOwner Bot, BotState State)> LocalWatches = new(MaxLocalWatches);
     private static int _localWatchCursor;
@@ -72,9 +65,7 @@ public static class TacticalIntegration
     }
 
     private static readonly int[] ArbitrationVetoes = new int[11];
-    private static int _passiveReservations, _holdReservations, _scriptedReservations, _unchangedReservations,
-        _channelSwitches, _queuePreferred, _queueDeferred, _pathLostObservations, _coverWaitSamples, _coverWaitAdded,
-        _coverWaitFull, _coverWaitReady, _coverWaitFaults;
+    private static int _passiveReservations, _holdReservations, _scriptedReservations, _unchangedReservations, _channelSwitches, _queuePreferred, _queueDeferred, _pathLostObservations, _coverWaitSamples, _coverWaitAdded, _coverWaitFull, _coverWaitReady, _coverWaitFaults;
     private const int MaxCoverWaits = 4;
     private static readonly List<(BotOwner Bot, BotState State)> CoverWaits = new(MaxCoverWaits);
     private static int _coverWaitCursor;
@@ -88,10 +79,7 @@ public static class TacticalIntegration
     private static bool _coverMoveFailed;
     private static bool NewRouteSelection => false;
 
-    private static int _planWindows, _planSearches, _planReplaceWindows, _planMissingWindows, _planOwnWindows,
-        _planNoContact, _planSamePoint, _planRecentPoint, _planNoCandidate, _planHandoffCalls, _planAssigned,
-        _planReplaced, _planAccepted, _planStarted, _planArrived, _planRefused, _planNativeFallback,
-        _planPendingAdopted, _planPendingLost;
+    private static int _planWindows, _planSearches, _planReplaceWindows, _planMissingWindows, _planOwnWindows, _planNoContact, _planSamePoint, _planRecentPoint, _planNoCandidate, _planHandoffCalls, _planAssigned, _planReplaced, _planAccepted, _planStarted, _planArrived, _planRefused, _planNativeFallback, _planPendingAdopted, _planPendingLost;
     private readonly record struct CoverAnchor(int Id, Vector3 Position);
     private enum CoverPlanResult
     {
@@ -101,42 +89,23 @@ public static class TacticalIntegration
     }
 
     // Counters retain the distinction between requested, actual and completed motion.
-    private static int _ownCoverSamples, _ownCoverCalls, _ownCoverAccepted, _ownCoverArrived, _impostorSamples,
-        _impostorStable, _impostorCalls, _impostorArrived, _moverStateBusy, _clusterFlagSamples, _clusterQuietSamples,
-        _clusterEligibleSamples, _clusterRequests, _clusterArrivals;
+    private static int _ownCoverSamples, _ownCoverCalls, _ownCoverAccepted, _ownCoverArrived, _impostorSamples, _impostorStable, _impostorCalls, _impostorArrived, _moverStateBusy, _clusterFlagSamples, _clusterQuietSamples, _clusterEligibleSamples, _clusterRequests, _clusterArrivals;
     private const double ClusterQuietSeconds = 24;
     // Separate bounded search and quiet-task evidence, with no background workers.
-    private static int _wideSearches, _extendedSearches, _nullCover, _spottedCover, _occupiedCover, _routeRetry,
-        _completedLootSamples, _completedLootEligible, _peaceSamples, _peaceEligible, _patrolCandidates, _patrolQueries,
-        _patrolQueued, _patrolArrived, _patrolFaults, _soloChecks, _soloQuiet, _allyProbes, _allyRejected,
-        _groupLocalLeader, _groupLocalMember, _groupLocalRotation, _groupLocalLeaderBusy;
+    private static int _wideSearches, _extendedSearches, _nullCover, _spottedCover, _occupiedCover, _routeRetry, _completedLootSamples, _completedLootEligible, _peaceSamples, _peaceEligible, _patrolCandidates, _patrolQueries, _patrolQueued, _patrolArrived, _patrolFaults, _soloChecks, _soloQuiet, _allyProbes, _allyRejected, _groupLocalLeader, _groupLocalMember, _groupLocalRotation, _groupLocalLeaderBusy;
     private static bool _patrolPointSensorFailed;
-    private static int _reservationSamples, _reservationDecision, _reservationPoint, _reservationRequest,
-        _reservationMoving, _reservationMover, _reservationPatrol, _reservationShooting, _reservationStabilizing,
-        _reservationReady, _reservationNoFlag, _ambientIdleWindows, _ambientDwell, _ambientInjuryRest,
-        _ambientPersonalityRest, _ambientGroupWait, _socialBusyProbes, _socialDeferred, _socialPendingCreated,
-        _socialPendingExpired, _socialPendingJoined, _socialBlocked, _patrolNoWay, _patrolPointAction,
-        _patrolPointOwner, _patrolPointRange, _patrolPointRepeat, _patrolPointGroup, _patrolPointSelected;
+    private static int _reservationSamples, _reservationDecision, _reservationPoint, _reservationRequest, _reservationMoving, _reservationMover, _reservationPatrol, _reservationShooting, _reservationStabilizing, _reservationReady, _reservationNoFlag, _ambientIdleWindows, _ambientDwell, _ambientInjuryRest, _ambientPersonalityRest, _ambientGroupWait, _socialBusyProbes, _socialDeferred, _socialPendingCreated, _socialPendingExpired, _socialPendingJoined, _socialBlocked, _patrolNoWay, _patrolPointAction, _patrolPointOwner, _patrolPointRange, _patrolPointRepeat, _patrolPointGroup, _patrolPointSelected;
     private const int MaxCoverWatches = 8;
     private static readonly List<(BotOwner Bot, BotState State)> CoverWatches = new(MaxCoverWatches);
     private static int _watchCursor;
     private static double _nextWatch;
-    private static int _coverDecisionSamples, _coverNativeMoving, _coverIdleWindows, _coverBusy, _coverIntent,
-        _coverCurrent, _coverAssigned, _coverTargetRejected, _coverHandoffRefused, _coverMoveCalls, _coverComplete,
-        _coverPartial, _coverInvalid, _coverNativeInitiated, _coverStarted, _coverReached, _coverMoveExceptions,
-        _coverInterrupted, _watchSamples, _watchLimit, _coverNoRecent, _coverWatchRemoved, _preparedCover,
-        _preparedAdopted, _preparedAbandoned, _preparedExpired, _coverMissingApi, _coverRequestBusy, _coverMedicineBusy,
-        _coverShootingBusy, _coverMoverPaused, _coverMoverBlocked, _coverImpostor, _coverInCover, _coverGroupBusy;
+    private static int _coverDecisionSamples, _coverNativeMoving, _coverIdleWindows, _coverBusy, _coverIntent, _coverCurrent, _coverAssigned, _coverTargetRejected, _coverHandoffRefused, _coverMoveCalls, _coverComplete, _coverPartial, _coverInvalid, _coverNativeInitiated, _coverStarted, _coverReached, _coverMoveExceptions, _coverInterrupted, _watchSamples, _watchLimit, _coverNoRecent, _coverWatchRemoved, _preparedCover, _preparedAdopted, _preparedAbandoned, _preparedExpired, _coverMissingApi, _coverRequestBusy, _coverMedicineBusy, _coverShootingBusy, _coverMoverPaused, _coverMoverBlocked, _coverImpostor, _coverInCover, _coverGroupBusy;
     // Native delegate is created lazily, once, and contains no per-NPC reference.
     private static Il2CppSystem.Action? _requestNoop;
     private static readonly Action RequestNoop = () =>
     {
     };
-    private static int _requestCalls, _requestRefused, _requestBusy, _requestQueued, _requestUnavailable,
-        _requestTimeBlocked, _requestObserved, _requestDisplaced, _requestExceptions, _pathMatchesAlternative,
-        _realLootPoint, _realLootDecision, _realLootCluster, _realDeadBody, _cachedLootUncertain, _unknownDecision,
-        _quietPatrol, _groupLocal, _groupLocalArrived, _tacticsObserved, _tacticsUnconfirmed, _groupNoCandidate,
-        _stableQuietWithoutDecision, _rangeDeferred, _groupLocalBlocked;
+    private static int _requestCalls, _requestRefused, _requestBusy, _requestQueued, _requestUnavailable, _requestTimeBlocked, _requestObserved, _requestDisplaced, _requestExceptions, _pathMatchesAlternative, _realLootPoint, _realLootDecision, _realLootCluster, _realDeadBody, _cachedLootUncertain, _unknownDecision, _quietPatrol, _groupLocal, _groupLocalArrived, _tacticsObserved, _tacticsUnconfirmed, _groupNoCandidate, _stableQuietWithoutDecision, _rangeDeferred, _groupLocalBlocked;
     private static readonly PersonalityMetrics[] Personalities =
     {
         new(),
@@ -154,8 +123,7 @@ public static class TacticalIntegration
     private sealed class PersonalityMetrics
     {
         public int Seen, Rest, Explore, Observe, Regroup, Protect, Ambush, Reposition, Arrived, Adapted, RefusedGroup;
-        public void Clear() => Seen = Rest = Explore = Observe = Regroup = Protect = Ambush = Reposition = Arrived =
-            Adapted = RefusedGroup = 0;
+        public void Clear() => Seen = Rest = Explore = Observe = Regroup = Protect = Ambush = Reposition = Arrived = Adapted = RefusedGroup = 0;
     }
 
     private static PersonalityMetrics Personality(BotState state) => Personalities[state.Character];
@@ -188,14 +156,11 @@ public static class TacticalIntegration
     };
     private sealed class RoleMetrics
     {
-        public int Seen, Attempts, Accepted, Arrived, Failed, Override, Defense, Local, LocalArrived, LocalFailed,
-            Group;
-        public void Clear() => Seen = Attempts = Accepted = Arrived = Failed = Override = Defense = Local =
-            LocalArrived = LocalFailed = Group = 0;
+        public int Seen, Attempts, Accepted, Arrived, Failed, Override, Defense, Local, LocalArrived, LocalFailed, Group;
+        public void Clear() => Seen = Attempts = Accepted = Arrived = Failed = Override = Defense = Local = LocalArrived = LocalFailed = Group = 0;
     }
 
-    private static int RoleIndex(WildSpawnType r) => r == WildSpawnType.pmcUSEC ? 1 : r
-        == WildSpawnType.pmcBEAR ? 2 : 0;
+    private static int RoleIndex(WildSpawnType r) => r == WildSpawnType.pmcUSEC ? 1 : r == WildSpawnType.pmcBEAR ? 2 : 0;
     private static RoleMetrics Metrics(BotState state) => RoleCounters[state.RoleIndex];
     // Fixed-size histograms, no allocation in the frame callback.
     private static readonly int[] FrameHistogram = new int[201];
@@ -218,6 +183,18 @@ public static class TacticalIntegration
     }
 
     private static ConfigEntry<ProcessingBudget>? _processingBudget;
+    private static ConfigEntry<int>? _targetFps;
+    private static ConfigEntry<bool>? _performanceDiagnostics, _priorityScheduling;
+    private static bool PerformanceDiagnostics => _performanceDiagnostics?.Value ?? false;
+    private static bool PriorityScheduling => _priorityScheduling?.Value ?? true;
+
+    private static readonly BoundedRoster<(BotOwner Bot, BotState State)> PriorityRoster = new(64);
+    private static readonly Queue<int> BotGc = new(MaxStates), GroupGc = new(MaxStates);
+    private static double _nextGc;
+    private static int _sweepVisits, _priorityVisits, _priorityOverflow, _priorityFaults, _statesPruned, _groupsPruned, _stateRecords, _peakStates;
+    private static bool _diagnosticsSampled;
+    private static int _npcContactSamples, _playerContactSamples, _unknownContactSamples;
+    private static string _diagnosticPlayerProfile = "";
     public enum LocalActivityPace
     {
         Relaxed,
@@ -244,22 +221,17 @@ public static class TacticalIntegration
 
     private static readonly int[] ActivitySamples = new int[11];
     private static bool _activitySensorFailed;
-    private static int _ambientBusyPatrol, _ambientBusyLoot, _ambientBusyExtract, _ambientBusyMedicine, _ambientUnknown,
-        _ambientNoDestination, _ambientPathRejected, _combatInterrupted;
+    private static int _ambientBusyPatrol, _ambientBusyLoot, _ambientBusyExtract, _ambientBusyMedicine, _ambientUnknown, _ambientNoDestination, _ambientPathRejected, _combatInterrupted;
     private static int _coverQueries, _coverTooClose, _coverTooFar;
-    private static bool IdleGoals => false;
-    private static bool LowImpact => _processingBudget?.Value == ProcessingBudget.LowImpact || (AiGovernor && Adaptive
-        && _aiThrottled);
+    private static bool IdleGoals => HumanGoals || HumanObjectives;
+    private static bool LowImpact => _processingBudget?.Value == ProcessingBudget.LowImpact || (AiGovernor && Adaptive && _aiThrottled);
 
     private static double _nextAmbientGoal, _lastCombatCover;
-    private static int _ambientAttempts, _ambientAccepted, _ambientArrived, _ambientStalled, _ambientInterrupted,
-        _ambientRest, _ambientBusy, _ambientExplore, _ambientObserve;
+    private static int _ambientAttempts, _ambientAccepted, _ambientArrived, _ambientStalled, _ambientInterrupted, _ambientRest, _ambientBusy, _ambientExplore, _ambientObserve;
     private static bool _localGoalFailed;
-    private static int _localNoObservedStart, _localStopped, _localExpired, _localNativeResumed, _localBackoffs,
-        _localLongPauses, _combatNoObservedStart, _combatStopped, _combatExpired, _positionUnavailable;
-    private static int _coverRangeReject, _coverGeometryReject, _coverOccupiedReject, _coverUnsafeCandidates,
-        _coverPointsChecked;
-    private static int _budgetYields, _ticks;
+    private static int _localNoObservedStart, _localStopped, _localExpired, _localNativeResumed, _localBackoffs, _localLongPauses, _combatNoObservedStart, _combatStopped, _combatExpired, _positionUnavailable;
+    private static int _coverRangeReject, _coverGeometryReject, _coverOccupiedReject, _coverUnsafeCandidates, _coverPointsChecked;
+    private static int _budgetYields, _ticks, _timedTicks;
     private static double _maxTickMs, _totalTickMs;
     private static readonly CoverCandidate[] CoverShortlist = new CoverCandidate[CoverShortlistSize];
     private readonly record struct CoverCandidate(CustomNavigationPoint Point, Vector3 Position, float Score);
@@ -283,14 +255,11 @@ public static class TacticalIntegration
     {
         var t = TemperamentTraits[state.Character];
         // Ordinary Scavs and PMCs use distinct pacing, independent of aim/damage.
-        t = state.RoleIndex == 0 ? new Traits(t.ThinkDelay + 1.5, Math.Max(8, t.IdleDelay - 2), t.RestDelay + 4,
-            Math.Max(4, t.PreferredStep - 1)) : new Traits(Math.Max(5, t.ThinkDelay - 0.5), t.IdleDelay + 2,
-            t.RestDelay, Math.Min(14, t.PreferredStep + 1));
+        t = state.RoleIndex == 0 ? new Traits(t.ThinkDelay + 1.5, Math.Max(8, t.IdleDelay - 2), t.RestDelay + 4, Math.Max(4, t.PreferredStep - 1)) : new Traits(Math.Max(5, t.ThinkDelay - 0.5), t.IdleDelay + 2, t.RestDelay, Math.Min(14, t.PreferredStep + 1));
         if (!AiPersona)
             return t;
         var p = Policy(state);
-        return new Traits(Math.Clamp(t.ThinkDelay * p.Think, 5, 18), Math.Clamp(t.IdleDelay * p.Idle, 8, 28),
-            Math.Clamp(t.RestDelay * p.Rest, 15, 65), Math.Clamp(t.PreferredStep * p.Step, 4f, 14f));
+        return new Traits(Math.Clamp(t.ThinkDelay * p.Think, 5, 18), Math.Clamp(t.IdleDelay * p.Idle, 8, 28), Math.Clamp(t.RestDelay * p.Rest, 15, 65), Math.Clamp(t.PreferredStep * p.Step, 4f, 14f));
     }
 
     private const int MaxErrors = 5;
@@ -333,8 +302,7 @@ public static class TacticalIntegration
         return float.IsFinite(d) ? (int)Math.Min(999998, Math.Round(d * 100.0)) : 999999;
     }
 
-    private static int MiMatch(Vector3 value, Vector3 destination) => Finite(value) ? MiFlag((value
-        - destination).sqrMagnitude <= 2.25f) : 2;
+    private static int MiMatch(Vector3 value, Vector3 destination) => Finite(value) ? MiFlag((value - destination).sqrMagnitude <= 2.25f) : 2;
     private static void MiEnd(MiRoute trace, int reason)
     {
         trace.End = reason;
@@ -342,8 +310,7 @@ public static class TacticalIntegration
         trace.State = null;
     }
 
-    private static MiRoute? MiBegin(BotOwner bot, BotMover mover, BotState state, Vector3 origin, Vector3 destination,
-        double issued, int channel)
+    private static MiRoute? MiBegin(BotOwner bot, BotMover mover, BotState state, Vector3 origin, Vector3 destination, double issued, int channel)
     {
         if (!MiEnabled)
             return null;
@@ -433,8 +400,7 @@ public static class TacticalIntegration
             double stamp = mover.LastPathSetTime;
             if (stage == 0)
                 trace.InitialStamp = stamp;
-            int stampChanged = double.IsFinite(stamp) && double.IsFinite(trace.InitialStamp) ? MiFlag(Math.Abs(stamp
-                - trace.InitialStamp) > 0.0001) : 2;
+            int stampChanged = double.IsFinite(stamp) && double.IsFinite(trace.InitialStamp) ? MiFlag(Math.Abs(stamp - trace.InitialStamp) > 0.0001) : 2;
             var requests = bot.BotRequestController;
             var req = requests?.CurRequest;
             int requestMatch = req == null ? (requests == null ? 2 : 0) : MiFlag(SameRequest(req, trace.Destination));
@@ -454,22 +420,12 @@ public static class TacticalIntegration
                 trace.ClusterComplete = clusterComplete;
             }
 
-            int clusterChanged = trace.ClusterKnown && loot != null
-                && double.IsFinite(clusterBegin) ? MiFlag(trace.ClusterId != clusterId || Math.Abs(trace.ClusterBegin
-                - clusterBegin) > 0.001 || trace.ClusterFlag != clusterFlag || trace.ClusterComplete
-                != clusterComplete) : 2;
+            int clusterChanged = trace.ClusterKnown && loot != null && double.IsFinite(clusterBegin) ? MiFlag(trace.ClusterId != clusterId || Math.Abs(trace.ClusterBegin - clusterBegin) > 0.001 || trace.ClusterFlag != clusterFlag || trace.ClusterComplete != clusterComplete) : 2;
             var mem = bot.Memory;
             var med = bot.Medecine;
             var shoot = bot.ShootData;
             Vector3 position = bot.Position;
-            string line = prefix
-                + $"; fault=0; decision={decisionName}; mover state={mover.CurrentState}; patrol state={(patrol == null ? "Unknown" : patrol.Status.ToString())}"
-                + $"; moving={MiFlag(mover.IsMoving)}; path={MiFlag(mover.HasPathAndNoComplete)}; paused={MiFlag(mover.Pause)}; blocked={MiFlag(mover.Blocked)}; impostor={MiFlag(mover.IsImpostorWorks)}"
-                + $"; target match={(target.HasValue ? MiMatch(target.Value, trace.Destination) : 2)}; real match={MiMatch(mover.RealDestPoint, trace.Destination)}; last match={MiMatch(mover.LastDestination(), trace.Destination)}; stamp changed={stampChanged}"
-                + $"; displacement cm={MiDistance(position, trace.Origin)}; remaining cm={MiDistance(position, trace.Destination)}"
-                + $"; request={(requests == null ? 2 : MiFlag(req != null))}; request match={requestMatch}; queued={(requests == null ? 2 : MiFlag(requests.HaveActivatedRequests()))}"
-                + $"; patrol={(patrol == null ? 2 : MiFlag(patrol.IsActivated))}; loot point={(loot == null ? 2 : MiFlag(loot.IsAtLootPoint || loot.CachedLootPoint != null))}; cluster flag={(loot == null ? 2 : MiFlag(clusterFlag))}; cluster changed={clusterChanged}"
-                + $"; extracting={(patrol?.ExfiltrationData == null ? 2 : MiFlag(patrol.ExfiltrationData.CachedExfiltrationPoint != null))}; enemy={(mem == null ? 2 : MiFlag(mem.GoalEnemy != null))}; under fire={(mem == null ? 2 : MiFlag(mem.IsUnderFire))}; healing={(med == null ? 2 : MiFlag(med.Using))}; shooting={(shoot == null ? 2 : MiFlag(shoot.Shooting))}; tracking={MiFlag(state.TrackingOwnMove)}";
+            string line = prefix + $"; fault=0; decision={decisionName}; mover state={mover.CurrentState}; patrol state={(patrol == null ? "Unknown" : patrol.Status.ToString())}" + $"; moving={MiFlag(mover.IsMoving)}; path={MiFlag(mover.HasPathAndNoComplete)}; paused={MiFlag(mover.Pause)}; blocked={MiFlag(mover.Blocked)}; impostor={MiFlag(mover.IsImpostorWorks)}" + $"; target match={(target.HasValue ? MiMatch(target.Value, trace.Destination) : 2)}; real match={MiMatch(mover.RealDestPoint, trace.Destination)}; last match={MiMatch(mover.LastDestination(), trace.Destination)}; stamp changed={stampChanged}" + $"; displacement cm={MiDistance(position, trace.Origin)}; remaining cm={MiDistance(position, trace.Destination)}" + $"; request={(requests == null ? 2 : MiFlag(req != null))}; request match={requestMatch}; queued={(requests == null ? 2 : MiFlag(requests.HaveActivatedRequests()))}" + $"; patrol={(patrol == null ? 2 : MiFlag(patrol.IsActivated))}; loot point={(loot == null ? 2 : MiFlag(loot.IsAtLootPoint || loot.CachedLootPoint != null))}; cluster flag={(loot == null ? 2 : MiFlag(clusterFlag))}; cluster changed={clusterChanged}" + $"; extracting={(patrol?.ExfiltrationData == null ? 2 : MiFlag(patrol.ExfiltrationData.CachedExfiltrationPoint != null))}; enemy={(mem == null ? 2 : MiFlag(mem.GoalEnemy != null))}; under fire={(mem == null ? 2 : MiFlag(mem.IsUnderFire))}; healing={(med == null ? 2 : MiFlag(med.Using))}; shooting={(shoot == null ? 2 : MiFlag(shoot.Shooting))}; tracking={MiFlag(state.TrackingOwnMove)}";
             trace.Samples.Add(line);
         }
         catch
@@ -527,9 +483,7 @@ public static class TacticalIntegration
 
             var bot = due.Bot;
             var state = due.State;
-            if (bot == null || state == null || bot.IsDead || bot.BotState != EBotState.Active
-                || !States.TryGetValue(bot.Id, out var current) || !ReferenceEquals(current, state) || bot.ProfileId
-                != state.ProfileId)
+            if (bot == null || state == null || bot.IsDead || bot.BotState != EBotState.Active || !States.TryGetValue(bot.Id, out var current) || !ReferenceEquals(current, state) || bot.ProfileId != state.ProfileId)
             {
                 MiEnd(due, 4);
                 return;
@@ -602,9 +556,7 @@ public static class TacticalIntegration
 
     private const int SiMaxSamples = 144, SiMaxAttempts = 180, SiMaxPlayers = 128, SiMaxProfiles = 512;
     private const double SiInterval = 10, SiTimeout = 15;
-    private readonly record struct SiSample(int Seconds, int DurationMs, int Slots, int Humans, int Nulls, int Ai,
-        int Unresolved, int Dead, int Inactive, int Active, int Scav, int Usec, int Bear, int Other, int MissingProfile,
-        int NewProfiles, int AbsentSincePrevious, int PresentAgain);
+    private readonly record struct SiSample(int Seconds, int DurationMs, int Slots, int Humans, int Nulls, int Ai, int Unresolved, int Dead, int Inactive, int Active, int Scav, int Usec, int Bear, int Other, int MissingProfile, int NewProfiles, int AbsentSincePrevious, int PresentAgain);
     private static readonly List<SiSample> SiSamples = new(SiMaxSamples);
     private static readonly HashSet<int> SiIds = new();
     private static readonly HashSet<string> SiCurrent = new(StringComparer.Ordinal);
@@ -612,9 +564,7 @@ public static class TacticalIntegration
     private static readonly HashSet<string> SiEver = new(StringComparer.Ordinal);
     private static bool _siRunning, _siEverEnabled, _siProfilesCapped;
     private static double _siNext, _siStarted, _siTotalMs, _siMaxMs;
-    private static int _siIndex, _siCount, _siAttempts, _siDiscarded, _siFaults, _siDeferred, _siHumans, _siNulls,
-        _siAi, _siUnresolved, _siDead, _siInactive, _siActive, _siScav, _siUsec, _siBear, _siOther, _siMissingProfile,
-        _siPeakAi, _siPeakActive;
+    private static int _siIndex, _siCount, _siAttempts, _siDiscarded, _siFaults, _siDeferred, _siHumans, _siNulls, _siAi, _siUnresolved, _siDead, _siInactive, _siActive, _siScav, _siUsec, _siBear, _siOther, _siMissingProfile, _siPeakAi, _siPeakActive;
     private static void SiAbort(double now)
     {
         if (_siRunning)
@@ -800,9 +750,7 @@ public static class TacticalIntegration
                 SiPrevious.Add(profile);
             _siPeakAi = Math.Max(_siPeakAi, _siAi);
             _siPeakActive = Math.Max(_siPeakActive, _siActive);
-            SiSamples.Add(new SiSample((int)Math.Max(0, now - _started), (int)Math.Max(0, (now - _siStarted) * 1000),
-                _siCount, _siHumans, _siNulls, _siAi, _siUnresolved, _siDead, _siInactive, _siActive, _siScav, _siUsec,
-                _siBear, _siOther, _siMissingProfile, first, absent, again));
+            SiSamples.Add(new SiSample((int)Math.Max(0, now - _started), (int)Math.Max(0, (now - _siStarted) * 1000), _siCount, _siHumans, _siNulls, _siAi, _siUnresolved, _siDead, _siInactive, _siActive, _siScav, _siUsec, _siBear, _siOther, _siMissingProfile, first, absent, again));
             _siRunning = false;
             _siNext = Math.Max(now + 0.25, _siStarted + SiInterval);
             SiIds.Clear();
@@ -857,8 +805,8 @@ public static class TacticalIntegration
     private static bool AiPersona => _aiPersonaEnabled?.Value ?? true;
     private static bool AiFair => _aiFairEnabled?.Value ?? true;
     private static bool AiGovernor => _aiBudgetEnabled?.Value ?? true;
-    private static bool AiQueueFirst => false;
-    private static bool AiNativeObjectives => false;
+    private static bool AiQueueFirst => HumanGoals;
+    private static bool AiNativeObjectives => HumanObjectives;
 
     private enum Archetype
     {
@@ -878,8 +826,7 @@ public static class TacticalIntegration
         Extract
     }
 
-    private readonly record struct PersonaPolicy(float Think, float Idle, float Rest, float Step, int RestChance,
-        int ExploreChance, int AllyChance, int LeaderRank, int LootChance);
+    private readonly record struct PersonaPolicy(float Think, float Idle, float Rest, float Step, int RestChance, int ExploreChance, int AllyChance, int LeaderRank, int LootChance);
     private static readonly PersonaPolicy[] AiPolicies =
     {
         new(1.15f, 1.10f, 1.15f, 0.85f, 45, 38, 70, 2, 30), // Rookie
@@ -921,10 +868,7 @@ public static class TacticalIntegration
     private static AiPersonaCounts AC(BotState state) => AiCounts[(int)state.AiArchetype];
     private static bool _aiThrottled, _aiObjectiveFailed;
     private static double _aiWindowSeconds, _aiThrottleSeconds, _aiNextObjective, _aiMaxObjectiveMs;
-    private static int _aiWindowFrames, _aiBadWindows, _aiGoodWindows, _aiDownshifts, _aiUpshifts, _aiBudgetWindows,
-        _aiPeaceSkips, _aiQueueCalls, _aiDirectTrials, _aiQueueStalls, _aiDirectFallbacks, _aiFairDeferred,
-        _aiSurvivalProtect, _aiRestHealth, _aiRestVariety, _aiLootSearch, _aiLootCached, _aiLootAdopted, _aiExitSearch,
-        _aiExitCached, _aiExitAdopted, _aiObjectiveFaults, _aiObjectiveExpired;
+    private static int _aiWindowFrames, _aiBadWindows, _aiGoodWindows, _aiDownshifts, _aiUpshifts, _aiBudgetWindows, _aiPeaceSkips, _aiQueueCalls, _aiDirectTrials, _aiQueueStalls, _aiDirectFallbacks, _aiFairDeferred, _aiSurvivalProtect, _aiRestHealth, _aiRestVariety, _aiLootSearch, _aiLootCached, _aiLootAdopted, _aiExitSearch, _aiExitCached, _aiExitAdopted, _aiObjectiveFaults, _aiObjectiveExpired;
     // Uses the already sampled frame duration; no extra per-frame game reads,
     // threads or callbacks. Hysteresis prevents rapid mode switching. This
     // is a soft load-shedding heuristic, not a CPU/GPU bottleneck classifier.
@@ -948,12 +892,12 @@ public static class TacticalIntegration
         _aiBudgetWindows++;
         _aiWindowFrames = 0;
         _aiWindowSeconds = 0;
-        if (meanMs >= 32)
+        if (meanMs >= WorldBudget.BadFrameMs(_targetFps?.Value ?? 60))
         {
             _aiBadWindows = Math.Min(2, _aiBadWindows + 1);
             _aiGoodWindows = 0;
         }
-        else if (meanMs <= 23)
+        else if (meanMs <= WorldBudget.GoodFrameMs(_targetFps?.Value ?? 60))
         {
             _aiGoodWindows = Math.Min(3, _aiGoodWindows + 1);
             _aiBadWindows = 0;
@@ -990,10 +934,12 @@ public static class TacticalIntegration
             _aiObjectiveExpired++;
         }
 
-        if (!AiNativeObjectives || _aiObjectiveFailed || _healthSensorFailed || inGroup || state.AlliedGroupId >= 0
-            || now < _aiNextObjective || now < state.AiNextObjective || state.AiPendingObjective
-            != NativeObjective.None)
+        if (!AiNativeObjectives || _aiObjectiveFailed || _healthSensorFailed || inGroup || state.AlliedGroupId >= 0 || now < _aiNextObjective || now < state.AiNextObjective || state.AiPendingObjective != NativeObjective.None)
+        {
+            CountGoalGate(GoalGate.ObjectivePrecheck);
             return false;
+        }
+
         long started = Stopwatch.GetTimestamp();
         bool invoked = false;
         try
@@ -1005,17 +951,9 @@ public static class TacticalIntegration
             var exits = patrol?.ExfiltrationData;
             var request = bot.BotRequestController;
             var group = bot.BotsGroup;
-            if (group == null || group.MembersCount != 1 || mem == null || mover == null || patrol == null || loot
-                == null || exits == null || request == null || !state.HealthKnown || state.TrackingOwnMove
-                || !TryNativeDecision(bot, out var decision) || !PeaceDecision(decision) || mem.GoalEnemy != null
-                || mem.IsUnderFire || mem.IsHit(10f) || mover.IsMoving || mover.HasPathAndNoComplete || mover.Pause
-                || mover.Blocked || mover.CurrentState != global::EBotMoverState.Default || request.CurRequest != null
-                || request.HaveActivatedRequests() || bot.ShootData == null || bot.ShootData.Shooting || bot.Medecine
-                == null || bot.Medecine.Using || patrol.CurPatrolPoint?.TargetPoint?.ActionData != null
-                || loot.IsAtLootPoint || loot.CachedLootPoint != null || loot.TargetLootCluster != null
-                || loot.ClusterLootingNow() || exits.CachedExfiltrationPoint != null || (bot.DeadBodyWork != null
-                && bot.DeadBodyWork.ShallUse))
+            if (group == null || group.MembersCount != 1 || mem == null || mover == null || patrol == null || loot == null || exits == null || request == null || !state.HealthKnown || state.TrackingOwnMove || !TryNativeDecision(bot, out var decision) || !PeaceDecision(decision) || mem.GoalEnemy != null || mem.IsUnderFire || mem.IsHit(10f) || mover.IsMoving || mover.HasPathAndNoComplete || mover.Pause || mover.Blocked || mover.CurrentState != global::EBotMoverState.Default || request.CurRequest != null || request.HaveActivatedRequests() || bot.ShootData == null || bot.ShootData.Shooting || bot.Medecine == null || bot.Medecine.Using || patrol.CurPatrolPoint?.TargetPoint?.ActionData != null || loot.IsAtLootPoint || loot.CachedLootPoint != null || loot.TargetLootCluster != null || loot.ClusterLootingNow() || exits.CachedExfiltrationPoint != null || (bot.DeadBodyWork != null && bot.DeadBodyWork.ShallUse))
             {
+                CountGoalGate(GoalGate.ObjectiveNativeBusy);
                 state.AiNextObjective = now + 25;
                 return false;
             }
@@ -1038,7 +976,7 @@ public static class TacticalIntegration
                     state.AiPendingObjective = NativeObjective.Extract;
                 }
             }
-            else if (!state.Wounded && Roll(state, 100) < (AiPersona ? Policy(state).LootChance : 40))
+            else if (!state.Wounded && Roll(state, 100) < Math.Max(5, (AiPersona ? Policy(state).LootChance : 40) - (HumanPsychology && !_humanFault && state.Human.Initialized ? state.Human.LootPenalty : 0)))
             {
                 invoked = true;
                 _aiLootSearch++;
@@ -1061,6 +999,8 @@ public static class TacticalIntegration
                 ClearPeaceQuiet(state);
             }
 
+            if (!invoked)
+                CountGoalGate(GoalGate.ObjectiveNoLookup);
             return invoked;
         }
         catch
@@ -1092,9 +1032,7 @@ public static class TacticalIntegration
 
         if (!TryNativeDecision(bot, out var d))
             return;
-        bool adopted = state.AiPendingObjective == NativeObjective.Loot ? d == BotLogicDecision.goToLootPointNode || d
-            == BotLogicDecision.botTakeItem || d == BotLogicDecision.deadBody : d
-            == BotLogicDecision.goToExfiltrationPointNode || d == BotLogicDecision.leaveMap;
+        bool adopted = state.AiPendingObjective == NativeObjective.Loot ? d == BotLogicDecision.goToLootPointNode || d == BotLogicDecision.botTakeItem || d == BotLogicDecision.deadBody : d == BotLogicDecision.goToExfiltrationPointNode || d == BotLogicDecision.leaveMap;
         if (!adopted)
             return;
         if (state.AiPendingObjective == NativeObjective.Loot)
@@ -1108,9 +1046,7 @@ public static class TacticalIntegration
     private static bool _holdFault;
     private static bool HoldRecovery => false;
 
-    private static int _holdEligible, _holdPatrolCalls, _holdPatrolPaths, _holdPatrolStarts, _holdPatrolArrivals,
-        _holdQueueCalls, _holdReplans, _holdChanged, _holdNoStart, _holdFaults, _holdSkipped, _holdNoTarget,
-        _holdQueueStarted, _holdQueueArrived;
+    private static int _holdEligible, _holdPatrolCalls, _holdPatrolPaths, _holdPatrolStarts, _holdPatrolArrivals, _holdQueueCalls, _holdReplans, _holdChanged, _holdNoStart, _holdFaults, _holdSkipped, _holdNoTarget, _holdQueueStarted, _holdQueueArrived;
     private static void HoldFault(Exception ex)
     {
         if (_holdFault)
@@ -1134,9 +1070,7 @@ public static class TacticalIntegration
         {
             var brain = bot.Brain?.BaseBrain;
             var mem = bot.Memory;
-            if (brain == null || bot.PatrollingData?.CurPatrolPoint?.ActionData != null || mem == null || mem.GoalEnemy
-                != null || mem.IsUnderFire || mem.IsHit(10f) || !TryNativeDecision(bot, out var d) || d
-                != BotLogicDecision.holdPosition)
+            if (brain == null || bot.PatrollingData?.CurPatrolPoint?.ActionData != null || mem == null || mem.GoalEnemy != null || mem.IsUnderFire || mem.IsHit(10f) || !TryNativeDecision(bot, out var d) || d != BotLogicDecision.holdPosition)
                 return;
             state.NextHoldReview = now + 45;
             brain.CalcActionNextFrame();
@@ -1150,15 +1084,11 @@ public static class TacticalIntegration
 
     private static bool Native22 => false;
 
-    private static int _deferFollower, _patrolChecked, _patrolCooldown, _patrolActivity, _patrolGroup, _patrolMissing,
-        _patrolScript, _patrolOwner, _patrolRange, _patrolFloor, _patrolRepeat, _patrolConflict, _patrolChosen,
-        _tooNear, _tooFar, _floorDiff, _extraPoints;
-    private static bool TryPatrolResumeTarget(BotOwner bot, BotState state, double now, Vector3 origin,
-        out Vector3 destination)
+    private static int _deferFollower, _patrolChecked, _patrolCooldown, _patrolActivity, _patrolGroup, _patrolMissing, _patrolScript, _patrolOwner, _patrolRange, _patrolFloor, _patrolRepeat, _patrolConflict, _patrolChosen, _tooNear, _tooFar, _floorDiff, _extraPoints;
+    private static bool TryPatrolResumeTarget(BotOwner bot, BotState state, double now, Vector3 origin, out Vector3 destination)
     {
         destination = default;
-        if (!HoldRecovery || !DirectNavigation || !TryNativeDecision(bot, out var d) || d
-            != BotLogicDecision.holdPosition)
+        if (!HoldRecovery || !DirectNavigation || !TryNativeDecision(bot, out var d) || d != BotLogicDecision.holdPosition)
             return false;
         _patrolChecked++;
         if (now < state.NextHoldPatrol || !StableHold(state, now))
@@ -1246,18 +1176,14 @@ public static class TacticalIntegration
         foreach (var p in AiCounts)
             p.Clear();
         _deferFollower = 0;
-        _patrolChecked = _patrolCooldown = _patrolActivity = _patrolGroup = _patrolMissing = _patrolScript =
-            _patrolOwner = 0;
-        _patrolRange = _patrolFloor = _patrolRepeat = _patrolConflict = _patrolChosen = _tooNear = _tooFar =
-            _floorDiff = _extraPoints = 0;
+        _patrolChecked = _patrolCooldown = _patrolActivity = _patrolGroup = _patrolMissing = _patrolScript = _patrolOwner = 0;
+        _patrolRange = _patrolFloor = _patrolRepeat = _patrolConflict = _patrolChosen = _tooNear = _tooFar = _floorDiff = _extraPoints = 0;
         _holdFault = false;
         _holdEligible = _holdPatrolCalls = _holdPatrolPaths = _holdPatrolStarts = _holdPatrolArrivals = 0;
-        _holdQueueCalls = _holdReplans = _holdChanged = _holdNoStart = _holdFaults = _holdSkipped = _holdNoTarget =
-            _holdQueueStarted = _holdQueueArrived = 0;
+        _holdQueueCalls = _holdReplans = _holdChanged = _holdNoStart = _holdFaults = _holdSkipped = _holdNoTarget = _holdQueueStarted = _holdQueueArrived = 0;
         _aiThrottled = _aiObjectiveFailed = false;
         _aiWindowSeconds = _aiThrottleSeconds = _aiNextObjective = _aiMaxObjectiveMs = 0;
-        _aiWindowFrames = _aiBadWindows = _aiGoodWindows = _aiDownshifts = _aiUpshifts = _aiBudgetWindows =
-            _aiPeaceSkips = 0;
+        _aiWindowFrames = _aiBadWindows = _aiGoodWindows = _aiDownshifts = _aiUpshifts = _aiBudgetWindows = _aiPeaceSkips = 0;
         _aiQueueCalls = _aiDirectTrials = _aiQueueStalls = _aiDirectFallbacks = _aiFairDeferred = 0;
         _aiSurvivalProtect = _aiRestHealth = _aiRestVariety = _aiLootSearch = _aiLootCached = _aiLootAdopted = 0;
         _aiExitSearch = _aiExitCached = _aiExitAdopted = _aiObjectiveFaults = _aiObjectiveExpired = 0;
@@ -1270,20 +1196,17 @@ public static class TacticalIntegration
     {
         try
         {
-            _adaptiveEnabled = config.Bind("Advanced AI", "Adaptive NPC behavior", true,
-                "Bounded native cover, protection, group coordination and adaptive retries. Off restores original AI decisions.");
-            _groupLeadership = config.Bind("Advanced AI", "Squad leadership", true,
-                "Elect an advisory leader of existing ordinary NPC groups; preserve native membership and hostility.");
-            _coverRecoveryEnabled = config.Bind("Advanced AI", "Tactical movement recovery", true,
-                "Help stationary NPCs move to cover already selected by the game.");
-            _aiPersonaEnabled = config.Bind("Advanced AI", "Autonomous personalities", true,
-                "Use individual NPC archetypes for advisory squad leadership.");
-            _aiFairEnabled = config.Bind("Advanced AI", "Personal contact guard", true,
-                "Supplementary combat decisions require personal contact or native immediate pressure. Native perception and damage are unchanged.");
-            _aiBudgetEnabled = config.Bind("Advanced AI", "Adaptive frame budget", true,
-                "Balanced mode temporarily uses the existing LowImpact tick budget when sustained frame time is high. No bot sleeping.");
-            _processingBudget = config.Bind("Advanced AI", "Processing budget", ProcessingBudget.Balanced,
-                "Balanced: up to 3 NPCs per 0.25 sec. LowImpact: up to 2 per 0.35 sec, longer intervals for navigation and fewer hiding tests.");
+            _adaptiveEnabled = config.Bind("Advanced AI", "Adaptive NPC behavior", true, "Bounded native cover, protection, group coordination and adaptive retries. Off restores original AI decisions.");
+            _groupLeadership = config.Bind("Advanced AI", "Squad leadership", true, "Elect an advisory leader of existing ordinary NPC groups; preserve native membership and hostility.");
+            _coverRecoveryEnabled = config.Bind("Advanced AI", "Tactical movement recovery", true, "Help stationary NPCs move to cover already selected by the game.");
+            _aiPersonaEnabled = config.Bind("Advanced AI", "Autonomous personalities", true, "Use individual NPC archetypes for advisory squad leadership.");
+            _aiFairEnabled = config.Bind("Advanced AI", "Personal contact guard", true, "Supplementary combat decisions require personal contact or native immediate pressure. Native perception and damage are unchanged.");
+            _aiBudgetEnabled = config.Bind("Advanced AI", "Adaptive frame budget", true, "Balanced mode temporarily uses the existing LowImpact tick budget when sustained frame time is high. No bot sleeping.");
+            _processingBudget = config.Bind("Advanced AI", "Processing budget", ProcessingBudget.Balanced, "Balanced: up to 3 NPCs per 0.25 sec. LowImpact: up to 2 per 0.35 sec, longer intervals for navigation and fewer hiding tests.");
+            _targetFps = config.Bind("Performance", "Target FPS", 60, new ConfigDescription("Adaptive load shedding target; no change to the game's FPS cap.", new AcceptableValueRange<int>(30, 120)));
+            _priorityScheduling = config.Bind("Performance", "World activity priority", true, "Prioritize NPCs with native activity anywhere on the map; preserve round-robin discovery. No distance-to-player culling.");
+            BindHuman(config);
+            _performanceDiagnostics = config.Bind("Performance", "Raid performance summary", false, "One aggregate timing summary at raid close. No extra files, no continuous logging.");
         }
         catch (Exception ex)
         {
@@ -1315,8 +1238,7 @@ public static class TacticalIntegration
     private static bool _reportedBots;
     private static bool _reportedNoBots;
     private static bool _reportedAction;
-    private static int _emptyCover, _filteredCover, _unsafeCover, _stalledMoves, _arrivedMoves, _healthDefenses,
-        _pressureDefenses;
+    private static int _emptyCover, _filteredCover, _unsafeCover, _stalledMoves, _arrivedMoves, _healthDefenses, _pressureDefenses;
     private static bool _healthSensorFailed, _pressureSensorFailed;
     private static double Now => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
 
@@ -1354,10 +1276,7 @@ public static class TacticalIntegration
         }
     }
 
-    private static bool QuietDecision(BotLogicDecision decision) => decision == BotLogicDecision.peaceful || decision
-        == BotLogicDecision.peaceLook || decision == BotLogicDecision.simplePatrol || decision
-        == BotLogicDecision.alternativePatrol || decision == BotLogicDecision.followerPatrol || decision
-        == BotLogicDecision.holdPosition;
+    private static bool QuietDecision(BotLogicDecision decision) => decision == BotLogicDecision.peaceful || decision == BotLogicDecision.peaceLook || decision == BotLogicDecision.simplePatrol || decision == BotLogicDecision.alternativePatrol || decision == BotLogicDecision.followerPatrol || decision == BotLogicDecision.holdPosition;
     private static void ClearPeaceQuiet(BotState? state)
     {
         if (state == null)
@@ -1365,13 +1284,10 @@ public static class TacticalIntegration
         state.PeaceQuietSince = state.PeaceQuietLast = 0;
     }
 
-    private static bool PeaceDecision(BotLogicDecision decision) => decision == BotLogicDecision.peaceful || decision
-        == BotLogicDecision.peaceLook || decision == BotLogicDecision.simplePatrol || decision
-        == BotLogicDecision.alternativePatrol || decision == BotLogicDecision.followerPatrol;
+    private static bool PeaceDecision(BotLogicDecision decision) => decision == BotLogicDecision.peaceful || decision == BotLogicDecision.peaceLook || decision == BotLogicDecision.simplePatrol || decision == BotLogicDecision.alternativePatrol || decision == BotLogicDecision.followerPatrol;
     // Inactive patrol is not itself proof of idleness. Require a known
     // peaceful decision and unchanged position/path during repeated samples.
-    private static bool ObservePeaceQuiet(BotOwner bot, BotMover mover, BotState state, BotLogicDecision decision,
-        double now, bool sample, bool inactive)
+    private static bool ObservePeaceQuiet(BotOwner bot, BotMover mover, BotState state, BotLogicDecision decision, double now, bool sample, bool inactive)
     {
         Vector3 position = bot.Position;
         double stamp = mover.LastPathSetTime;
@@ -1381,10 +1297,7 @@ public static class TacticalIntegration
             return false;
         }
 
-        if (state.PeaceQuietSince == 0 || now - state.PeaceQuietLast > (LowImpact ? 25 : 18)
-            || (state.PeaceQuietDecision != decision && !(PeaceDecision(state.PeaceQuietDecision)
-            && PeaceDecision(decision))) || Math.Abs(stamp - state.PeaceQuietStamp) > 0.001 || (position
-            - state.PeaceQuietPosition).sqrMagnitude > 0.25f)
+        if (state.PeaceQuietSince == 0 || now - state.PeaceQuietLast > (LowImpact ? 25 : 18) || (state.PeaceQuietDecision != decision && !(PeaceDecision(state.PeaceQuietDecision) && PeaceDecision(decision))) || Math.Abs(stamp - state.PeaceQuietStamp) > 0.001 || (position - state.PeaceQuietPosition).sqrMagnitude > 0.25f)
         {
             state.PeaceQuietSince = now;
             state.PeaceQuietPosition = position;
@@ -1410,8 +1323,7 @@ public static class TacticalIntegration
         state.ClusterCompletedSnapshot = false;
     }
 
-    private static Activity ReadNativeActivity(BotOwner bot, BotState? state = null, bool countCached = false,
-        bool sample = false)
+    private static Activity ReadNativeActivity(BotOwner bot, BotState? state = null, bool countCached = false, bool sample = false)
     {
         double previousQuiet = state?.QuietFallbackSince ?? 0;
         double previousSample = state?.QuietFallbackLast ?? 0;
@@ -1452,8 +1364,7 @@ public static class TacticalIntegration
         bool quiet = known && QuietDecision(decision);
         if (known)
         {
-            if (decision == BotLogicDecision.goToLootPointNode || decision == BotLogicDecision.deadBody || decision
-                == BotLogicDecision.botTakeItem || decision == BotLogicDecision.botDropItem)
+            if (decision == BotLogicDecision.goToLootPointNode || decision == BotLogicDecision.deadBody || decision == BotLogicDecision.botTakeItem || decision == BotLogicDecision.botDropItem)
             {
                 if (sample)
                     _realLootDecision++;
@@ -1462,9 +1373,7 @@ public static class TacticalIntegration
 
             if (decision == BotLogicDecision.goToExfiltrationPointNode || decision == BotLogicDecision.leaveMap)
                 return Other(Activity.Extract);
-            if (decision == BotLogicDecision.heal || decision == BotLogicDecision.healStimulators || decision
-                == BotLogicDecision.healAnotherTarget || decision == BotLogicDecision.eatDrink || decision
-                == BotLogicDecision.repairMalfunction)
+            if (decision == BotLogicDecision.heal || decision == BotLogicDecision.healStimulators || decision == BotLogicDecision.healAnotherTarget || decision == BotLogicDecision.eatDrink || decision == BotLogicDecision.repairMalfunction)
                 return Other(Activity.Healing);
         }
 
@@ -1516,8 +1425,7 @@ public static class TacticalIntegration
             // A native completed cluster is a stronger signal than a long
             // lived reservation flag; it is not permission to stop a task.
             bool completed = cluster != null && cluster.Looted && point == null;
-            bool patrolQuiet = patrol.IsActivated && (patrol.Status == global::PatrolStatus.stay || patrol.Status
-                == global::PatrolStatus.pause);
+            bool patrolQuiet = patrol.IsActivated && (patrol.Status == global::PatrolStatus.stay || patrol.Status == global::PatrolStatus.pause);
             // An explicit peaceful brain decision can establish a quiet
             // reservation even when the patrol flag is inactive or still says
             // go. Require longer stable evidence if the cluster is unfinished.
@@ -1527,8 +1435,7 @@ public static class TacticalIntegration
             // there is no individual loot point or active route. Require
             // stricter evidence than ordinary quiet patrol and exclude script anchors.
             bool extendedHold = known && decision == BotLogicDecision.holdPosition && !patrolQuiet;
-            bool scripted = known && decision == BotLogicDecision.holdPosition
-                && patrol.CurPatrolPoint?.TargetPoint?.ActionData != null;
+            bool scripted = known && decision == BotLogicDecision.holdPosition && patrol.CurPatrolPoint?.TargetPoint?.ActionData != null;
             bool patrolEligible = quiet && !scripted && (patrolQuiet || knownPeace || extendedHold);
             if (sample && scripted)
                 _scriptedReservations++;
@@ -1537,8 +1444,7 @@ public static class TacticalIntegration
             // A cluster flag is often long lived. Never discard an actual loot
             // node, active point, extraction, healing, movement or queued request.
             // Own movement is classified separately from passive reservations.
-            if (state != null && state.TrackingOwnMove && state.MovePurpose != MoveKind.Combat && LocalTaskVeto(bot,
-                state, false) == LocalVeto.None)
+            if (state != null && state.TrackingOwnMove && state.MovePurpose != MoveKind.Combat && LocalTaskVeto(bot, state, false) == LocalVeto.None)
                 return Other(Activity.Moving);
             // Prioritize one blocking reason per periodic sample. This avoids
             // guessing from an aggregate cluster flag which guard is dominant.
@@ -1587,12 +1493,7 @@ public static class TacticalIntegration
                 int id = cluster == null ? -1 : cluster.ClusterId;
                 if (Finite(position) && double.IsFinite(stamp) && double.IsFinite(begin))
                 {
-                    if (state.ClusterQuietSince == 0 || now - state.ClusterQuietLast > (LowImpact ? 25 : 18)
-                        || state.ClusterId != id || (state.ClusterQuietDecision != decision
-                        && !(PeaceDecision(state.ClusterQuietDecision) && knownPeace))
-                        || state.ClusterCompletedSnapshot != completed || Math.Abs(stamp - state.ClusterQuietStamp)
-                        > 0.001 || Math.Abs(begin - state.ClusterBegin) > 0.001 || (position
-                        - state.ClusterQuietPosition).sqrMagnitude > 0.25f)
+                    if (state.ClusterQuietSince == 0 || now - state.ClusterQuietLast > (LowImpact ? 25 : 18) || state.ClusterId != id || (state.ClusterQuietDecision != decision && !(PeaceDecision(state.ClusterQuietDecision) && knownPeace)) || state.ClusterCompletedSnapshot != completed || Math.Abs(stamp - state.ClusterQuietStamp) > 0.001 || Math.Abs(begin - state.ClusterBegin) > 0.001 || (position - state.ClusterQuietPosition).sqrMagnitude > 0.25f)
                     {
                         state.ClusterQuietSince = now;
                         state.ClusterQuietPosition = position;
@@ -1661,8 +1562,7 @@ public static class TacticalIntegration
             return Activity.Moving;
         }
 
-        bool stoppedPatrol = patrol.IsActivated && (patrol.Status == global::PatrolStatus.stay || patrol.Status
-            == global::PatrolStatus.pause);
+        bool stoppedPatrol = patrol.IsActivated && (patrol.Status == global::PatrolStatus.stay || patrol.Status == global::PatrolStatus.pause);
         if (mover.HasPathAndNoComplete)
         {
             ClearPeaceQuiet(state);
@@ -1688,19 +1588,12 @@ public static class TacticalIntegration
             return Activity.Loot;
         }
 
-        if (state != null && known && (PeaceDecision(decision) || (decision == BotLogicDecision.holdPosition
-            && patrol.CurPatrolPoint?.TargetPoint?.ActionData == null)) && !mover.HasPathAndNoComplete && !mover.Pause
-            && !mover.Blocked && mover.CurrentState == global::EBotMoverState.Default && requests != null
-            && requests.CurRequest == null && !requests.HaveActivatedRequests() && bot.ShootData != null
-            && !bot.ShootData.Shooting && !state.TrackingOwnMove)
-            return ObservePeaceQuiet(bot, mover, state, decision, Now, sample,
-                !patrol.IsActivated) ? Activity.Idle : Activity.Patrol;
+        if (state != null && known && (PeaceDecision(decision) || (decision == BotLogicDecision.holdPosition && patrol.CurPatrolPoint?.TargetPoint?.ActionData == null)) && !mover.HasPathAndNoComplete && !mover.Pause && !mover.Blocked && mover.CurrentState == global::EBotMoverState.Default && requests != null && requests.CurRequest == null && !requests.HaveActivatedRequests() && bot.ShootData != null && !bot.ShootData.Shooting && !state.TrackingOwnMove)
+            return ObservePeaceQuiet(bot, mover, state, decision, Now, sample, !patrol.IsActivated) ? Activity.Idle : Activity.Patrol;
         ClearPeaceQuiet(state);
         if (!quiet)
         {
-            if (known || _decisionSensorFailed || state == null || !patrol.IsActivated || patrol.Status
-                != global::PatrolStatus.stay || cached || mover.HasPathAndNoComplete || requests == null
-                || requests.CurRequest != null || requests.HaveActivatedRequests())
+            if (known || _decisionSensorFailed || state == null || !patrol.IsActivated || patrol.Status != global::PatrolStatus.stay || cached || mover.HasPathAndNoComplete || requests == null || requests.CurRequest != null || requests.HaveActivatedRequests())
                 return known ? Activity.Patrol : Activity.Unknown;
             double stamp = Now;
             state.QuietFallbackSince = previousQuiet > 0 && stamp - previousSample <= 25 ? previousQuiet : stamp;
@@ -1712,8 +1605,7 @@ public static class TacticalIntegration
             return Activity.Idle;
         }
 
-        if (!stoppedPatrol || (known && decision == BotLogicDecision.holdPosition
-            && patrol.CurPatrolPoint?.TargetPoint?.ActionData != null))
+        if (!stoppedPatrol || (known && decision == BotLogicDecision.holdPosition && patrol.CurPatrolPoint?.TargetPoint?.ActionData != null))
             return Activity.Patrol;
         if (countCached && cached)
             _cachedLootIdle++;
@@ -1742,8 +1634,7 @@ public static class TacticalIntegration
                 return false;
             }
 
-            if (state.DormantSince == 0 || Math.Abs(stamp - state.DormantStamp) > 0.001 || (position
-                - state.DormantPosition).sqrMagnitude > 0.25f)
+            if (state.DormantSince == 0 || Math.Abs(stamp - state.DormantStamp) > 0.001 || (position - state.DormantPosition).sqrMagnitude > 0.25f)
             {
                 state.DormantSince = now;
                 state.DormantStamp = stamp;
@@ -1794,6 +1685,13 @@ public static class TacticalIntegration
             if (activity == Activity.Idle && state.HealthKnown && state.Wounded)
                 activity = Activity.Resting;
             ActivitySamples[(int)activity]++;
+            if (PerformanceDiagnostics)
+            {
+                state.QuietProbeSampled = true;
+                state.QuietProbeSampleAt = now;
+                state.QuietProbeIdle = activity == Activity.Idle;
+            }
+
             AiObserveObjective(bot, state, now);
         }
         catch (Exception ex)
@@ -1805,6 +1703,8 @@ public static class TacticalIntegration
 
     private sealed class BotState
     {
+        public HumanState Human;
+        public double NextHuman;
         public Archetype AiArchetype;
         public NativeObjective AiPendingObjective;
         public double AiNextObjective, AiObjectiveUntil, AiDirectTrialUntil, AiNextPeaceTick;
@@ -1884,6 +1784,8 @@ public static class TacticalIntegration
         public bool DormantPath, FollowGoal;
         public MoveKind MovePurpose;
         public double NextGoal;
+        public double QuietProbeSampleAt;
+        public bool QuietProbeSampled, QuietProbeIdle;
         public double QuietSince;
         public int CoverCursor, CoverSearchTier, PatrolCursor;
         public double PeaceQuietSince, PeaceQuietLast, PeaceQuietStamp;
@@ -1909,12 +1811,13 @@ public static class TacticalIntegration
         public string LeaderProfile = "";
         public IBotOwner? Leader;
         public SquadStyle Style;
-        public double NextRoster, LastRoster;
+        public double NextRoster, LastRoster, LastSeen;
         public bool RosterValid;
         public int RosterCount, PreferredMoverId = -1;
         public bool CommandPending;
         public double CommandUntil;
         public string CommandEnemy = "";
+        public double NextHumanSpeech;
         public double NextLocalMove;
         public int LocalMoverId = -1;
     }
@@ -1924,7 +1827,7 @@ public static class TacticalIntegration
         _log = logger;
         Info("Local raid AI active.");
         Info("Persistent NPC memory disabled; raid-local tactical state only.");
-        Info("[AutonomousAI] Living Tarkov 2.2.0 ready (combat support).");
+        Info("[AutonomousAI] Living Tarkov 2.3.3 Psychophysiology CORE ONLY preview (fictional local mood and peaceful goals).");
     }
 
     public static void ProcessWorld(object world)
@@ -1973,18 +1876,219 @@ public static class TacticalIntegration
     {
     }
 
+    private static void InspectBot(BotOwner bot, double now, bool lowImpact, bool priority)
+    {
+        if (bot == null || bot.IsDead || bot.BotState != EBotState.Active)
+            return;
+        int id = bot.Id;
+        var role = bot.Role;
+        bool ordinary = OrdinaryRole(role);
+        string profileId = bot.ProfileId ?? "";
+        if (!States.TryGetValue(id, out var state) || state.ProfileId != profileId)
+        {
+            bool fresh = state == null;
+            if (States.Count >= MaxStates && fresh)
+                return;
+            state = new BotState
+            {
+                ProfileId = profileId,
+                Character = Temperament(profileId),
+                RandomState = ProfileSeed(profileId),
+                RoleIndex = RoleIndex(role),
+                AiArchetype = ArchetypeFor(profileId),
+                NextGoal = now + 15
+            };
+            States[id] = state;
+            if (fresh)
+                BotGc.Enqueue(id);
+            _stateRecords++;
+            _peakStates = Math.Max(_peakStates, States.Count);
+            if (ordinary)
+            {
+                Metrics(state).Seen++;
+                Personality(state).Seen++;
+                AC(state).Seen++;
+            }
+
+            if (!_reportedBots)
+            {
+                _reportedBots = true;
+                Info("First live BotOwner resolved. NPCs inspected: 1");
+            }
+        }
+
+        state.LastSeen = now;
+        if (priority)
+            _priorityVisits++;
+        else
+            _sweepVisits++;
+        var memory = ordinary ? bot.Memory : null;
+        if (!ordinary || memory == null)
+            return;
+        if (Adaptive)
+        {
+            bool pending = state.TrackingOwnMove || state.PreparedCover || state.TacticPending || state.AiPendingObjective != NativeObjective.None;
+            var contact = memory.GoalEnemy;
+            bool high = WorldBudget.IsPriority(contact != null, memory.IsUnderFire, pending);
+            if (PerformanceDiagnostics && contact != null)
+            {
+                if (string.IsNullOrEmpty(_diagnosticPlayerProfile))
+                    _diagnosticPlayerProfile = _world?.MainPlayer?.ProfileId ?? "";
+                string targetProfile = contact.ProfileId ?? "";
+                if (string.IsNullOrEmpty(targetProfile) || string.IsNullOrEmpty(_diagnosticPlayerProfile))
+                    _unknownContactSamples++;
+                else if (targetProfile == _diagnosticPlayerProfile)
+                    _playerContactSamples++;
+                else
+                    _npcContactSamples++;
+            }
+
+            // Quiet NPCs remain in the native game simulation, and are checked by the
+            // rotating world sweep; only our extra reasoning can sleep between checks.
+            if (AiGovernor && !high && now < state.AiNextPeaceTick)
+            {
+                _aiPeaceSkips++;
+                return;
+            }
+
+            state.AiNextPeaceTick = now + WorldBudget.QuietInterval(lowImpact);
+            // Activity sampling serves experimental idle/loot features or diagnostics.
+            // Those are hard-disabled in this release; the combat path does not need
+            // the extra diagnostic sensor on peaceful bots.
+            if (high || IdleGoals || AiNativeObjectives || PerformanceDiagnostics)
+                ObserveActivity(bot, state, now);
+            ApplyNativeTactics(bot, state, now);
+            if (PriorityScheduling && (high || state.TrackingOwnMove || state.TacticPending))
+                if (!PriorityRoster.Offer(id, (bot, state)))
+                    _priorityOverflow++;
+        }
+        else
+        {
+            state.QuietSince = 0;
+            CancelAmbientTracking(state);
+            LeaveAssociation(state);
+            state.CoverIdleSince = state.CoverIdleLast = 0;
+            ClearClusterQuiet(state);
+            ClearPeaceQuiet(state);
+            if (state.PreparedCover)
+            {
+                ClearPreparedCover(state, true);
+                _preparedAbandoned++;
+            }
+
+            if (state.TrackingOwnMove && state.MovePurpose == MoveKind.Combat)
+            {
+                _combatInterrupted++;
+                if (state.NativeCoverMove)
+                    _coverInterrupted++;
+            }
+
+            state.TrackingOwnMove = false;
+            state.MovePurpose = MoveKind.None;
+        }
+    }
+
+    private static bool InspectPriority(double now, bool lowImpact)
+    {
+        if (!PriorityScheduling || !Adaptive)
+            return false;
+        int probes = Math.Min(4, PriorityRoster.Count);
+        for (int p = 0; p < probes; p++)
+        {
+            if (!PriorityRoster.Take(out int id, out var item))
+                break;
+            try
+            {
+                if (!States.TryGetValue(id, out var state) || !ReferenceEquals(state, item.State) || item.Bot == null || item.Bot.IsDead || item.Bot.BotState != EBotState.Active || item.Bot.ProfileId != state.ProfileId)
+                    continue;
+                if (now - state.LastSeen < WorldBudget.PriorityInterval(lowImpact))
+                {
+                    PriorityRoster.Offer(id, item);
+                    continue;
+                }
+
+                try
+                {
+                    InspectBot(item.Bot, now, lowImpact, true);
+                }
+                catch
+                {
+                    _priorityFaults++;
+                }
+
+                return true; // one priority processing slot consumed even if a native call fails
+            }
+            catch
+            {
+                // A stale native wrapper must not disable the entire AI.
+                _priorityFaults++;
+            }
+        }
+
+        return false;
+    }
+
+    private static void PruneWorldState(double now, int population)
+    {
+        // Incremental bounded cleanup; never scan collections to determine liveness.
+        // TTL is much longer than the worst normal sweep for the current population.
+        if (now < _nextGc)
+            return;
+        _nextGc = now + 2;
+        double ttl = WorldBudget.StaleAfter(population);
+        int n = Math.Min(4, BotGc.Count);
+        for (int i = 0; i < n; i++)
+        {
+            int id = BotGc.Dequeue();
+            if (!States.TryGetValue(id, out var state))
+                continue;
+            bool pending = (state.TrackingOwnMove && now < state.MoveExpires + 15) || (state.PreparedCover && now < state.PreparedUntil + 15) || (state.TacticPending && now < state.TacticObserveUntil + 15);
+            if (now - state.LastSeen > ttl && !pending)
+            {
+                States.Remove(id);
+                _statesPruned++;
+                continue;
+            }
+
+            BotGc.Enqueue(id);
+        }
+
+        n = Math.Min(2, GroupGc.Count);
+        for (int i = 0; i < n; i++)
+        {
+            int id = GroupGc.Dequeue();
+            if (!Groups.TryGetValue(id, out var group))
+                continue;
+            bool moving = States.TryGetValue(group.MovingBot, out var m) && m.TrackingOwnMove && now < m.MoveExpires + 15;
+            if (now - group.LastSeen > ttl && !moving)
+            {
+                Groups.Remove(id);
+                _groupsPruned++;
+                continue;
+            }
+
+            GroupGc.Enqueue(id);
+        }
+    }
+
     private static void OnFrame(float deltaTime)
     {
-        if (_world == null)
+        if (_world == null || _disabled)
             return;
-        SampleFrame();
+        if ((AiGovernor && Adaptive && _processingBudget?.Value != ProcessingBudget.LowImpact) || PerformanceDiagnostics)
+            SampleFrame();
+        else if (_aiThrottled || _aiWindowFrames > 0)
+        {
+            _aiThrottled = false;
+            _aiWindowFrames = _aiBadWindows = _aiGoodWindows = 0;
+            _aiWindowSeconds = 0;
+        }
+
         double now = Now;
-        if (_disabled)
-            return;
         if (now < _nextTick)
             return;
         bool lowImpact = LowImpact;
-        _nextTick = now + (lowImpact ? 0.35 : TickInterval);
+        _nextTick = now + WorldBudget.Tick(lowImpact);
         long tickStart = Stopwatch.GetTimestamp();
         _ticks++;
         try
@@ -1993,111 +2097,39 @@ public static class TacticalIntegration
             if (players == null || players.Count == 0)
                 return;
             int count = players.Count;
-            int budget = Math.Min(count, lowImpact ? 2 : PlayersPerTick);
-            for (int i = 0; i < budget && !_disabled; i++)
+            void InspectSweep()
             {
-                // Soft CPU budget: native calls cannot be interrupted. Always
-                // inspect at least one entry, retain the cursor for the next tick.
-                if (i > 0 && Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds >= (lowImpact ? 0.75 : 1.5))
+                if (_cursor >= count)
+                    _cursor = 0;
+                var player = players[_cursor++];
+                if (player == null || !player.IsAI)
+                    return;
+                var data = player.AIData;
+                if (data == null)
+                    return;
+                var bot = data.BotOwner;
+                if (bot != null)
+                    InspectBot(bot, now, lowImpact, false);
+            }
+
+            if ((!Adaptive || !PriorityScheduling) && PriorityRoster.Count > 0)
+                PriorityRoster.Clear();
+            int budget = Math.Min(count, WorldBudget.Slots(lowImpact));
+            int sweep = PriorityScheduling && Adaptive ? Math.Min(budget, WorldBudget.SweepSlots(lowImpact)) : budget;
+            double limit = lowImpact ? 0.75 : 1.5;
+            // Keep at least one rotating discovery visit on every nonempty tick.
+            int used = 0;
+            for (; used < sweep && !_disabled; used++)
+            {
+                if (used > 0 && Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds >= limit)
                 {
                     _budgetYields++;
                     break;
                 }
 
-                if (_cursor >= count)
-                    _cursor = 0;
-                int index = _cursor++;
                 try
                 {
-                    var player = players[index];
-                    if (player == null || !player.IsAI)
-                        continue;
-                    if (_disabled)
-                        continue;
-                    // Verified public IAIData.BotOwner getter. No reflection.
-                    var data = player.AIData;
-                    if (data == null)
-                        continue;
-                    var bot = data.BotOwner;
-                    if (bot == null || bot.IsDead || bot.BotState != EBotState.Active)
-                        continue;
-                    int id = bot.Id;
-                    var role = bot.Role;
-                    bool ordinary = OrdinaryRole(role);
-                    string profileId = bot.ProfileId ?? "";
-                    if (!States.TryGetValue(id, out var state) || state.ProfileId != profileId)
-                    {
-                        if (States.Count >= MaxStates && !States.ContainsKey(id))
-                            continue;
-                        state = new BotState
-                        {
-                            ProfileId = profileId,
-                            Character = Temperament(profileId),
-                            RandomState = ProfileSeed(profileId),
-                            RoleIndex = RoleIndex(role),
-                            AiArchetype = ArchetypeFor(profileId),
-                            NextGoal = now + 15
-                        };
-                        States[id] = state;
-                        if (ordinary)
-                        {
-                            Metrics(state).Seen++;
-                            Personality(state).Seen++;
-                            AC(state).Seen++;
-                        }
-
-                        if (!_reportedBots)
-                        {
-                            _reportedBots = true;
-                            Info("First live BotOwner resolved. NPCs inspected: 1");
-                        }
-                    }
-
-                    state.LastSeen = now;
-                    var memory = ordinary ? bot.Memory : null;
-                    if (ordinary && memory != null)
-                    {
-                        if (Adaptive)
-                        {
-                            ObserveActivity(bot, state, now);
-                            // Do not skip contact, tracked routes, pending
-                            // tactics or pending objective verification.
-                            bool quietSkip = AiGovernor && now < state.AiNextPeaceTick && !state.TrackingOwnMove
-                                && !state.PreparedCover && !state.TacticPending && state.AiPendingObjective
-                                == NativeObjective.None && memory.GoalEnemy == null && !memory.IsUnderFire;
-                            if (quietSkip)
-                                _aiPeaceSkips++;
-                            else
-                            {
-                                state.AiNextPeaceTick = now + (LowImpact ? 3 : 1.5);
-                                ApplyNativeTactics(bot, state, now);
-                            }
-                        }
-                        else
-                        {
-                            state.QuietSince = 0;
-                            CancelAmbientTracking(state);
-                            LeaveAssociation(state);
-                            state.CoverIdleSince = state.CoverIdleLast = 0;
-                            ClearClusterQuiet(state);
-                            ClearPeaceQuiet(state);
-                            if (state.PreparedCover)
-                            {
-                                ClearPreparedCover(state, true);
-                                _preparedAbandoned++;
-                            }
-
-                            if (state.TrackingOwnMove && state.MovePurpose == MoveKind.Combat)
-                            {
-                                _combatInterrupted++;
-                                if (state.NativeCoverMove)
-                                    _coverInterrupted++;
-                            }
-
-                            state.TrackingOwnMove = false;
-                            state.MovePurpose = MoveKind.None;
-                        }
-                    }
+                    InspectSweep();
                 }
                 catch (Exception ex)
                 {
@@ -2105,29 +2137,44 @@ public static class TacticalIntegration
                 }
             }
 
+            if (!_disabled && used == sweep && used < budget && Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds < limit)
+            {
+                bool consumed = InspectPriority(now, lowImpact);
+                if (!consumed && Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds < limit)
+                    try
+                    {
+                        InspectSweep();
+                    }
+                    catch (Exception ex)
+                    {
+                        Fault(ex);
+                    }
+            }
+
+            if (!_disabled && Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds < (lowImpact ? 0.5 : 1.0))
+                PruneWorldState(now, count);
             // Observe at most one in-flight cover move, after the regular
             // rotating sample. No global per-frame AI scans or new worker.
-            if (!_disabled && Adaptive && CoverRecovery && now >= _nextWatch
-                && Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds < (lowImpact ? 0.75 : 1.5))
+            if (!_disabled && Adaptive && CoverRecovery && now >= _nextWatch && Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds < (lowImpact ? 0.75 : 1.5))
             {
                 _nextWatch = now + (lowImpact ? 0.7 : 0.25);
                 WatchOneCoverMove(now);
             }
 
-            if (!_disabled && Adaptive && now >= _nextLocalWatch
-                && Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds < (lowImpact ? 0.65 : 1.35))
+            if (!_disabled && Adaptive && now >= _nextLocalWatch && Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds < (lowImpact ? 0.65 : 1.35))
             {
                 _nextLocalWatch = now + (lowImpact ? 0.7 : 0.5);
                 WatchOneLocalMove(now);
             }
 
-            if (!_disabled && Adaptive && CoverRecovery && !_coverWaitFailed && now >= _nextCoverWait
-                && Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds < (lowImpact ? 0.65 : 1.35))
+            if (!_disabled && Adaptive && CoverRecovery && !_coverWaitFailed && now >= _nextCoverWait && Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds < (lowImpact ? 0.65 : 1.35))
             {
                 _nextCoverWait = now + (lowImpact ? 0.9 : 0.5);
                 WatchOneCoverOpportunity(now);
             }
 
+            if (!_disabled && Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds < (lowImpact ? 0.65 : 1.35))
+                TickHumanReply(now);
             if (!_disabled)
                 MiTick(now, tickStart, lowImpact);
             if (!_disabled)
@@ -2144,12 +2191,17 @@ public static class TacticalIntegration
         }
         finally
         {
-            double ms = Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds;
-            _totalTickMs += ms;
-            _maxTickMs = Math.Max(_maxTickMs, ms);
-            TickHistogram[Math.Min(TickHistogram.Length - 1, (int)Math.Ceiling(ms * 10))]++;
-            if (ms > 2)
-                _slowTicks++;
+            if (PerformanceDiagnostics)
+            {
+                _diagnosticsSampled = true;
+                double ms = Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds;
+                _totalTickMs += ms;
+                _maxTickMs = Math.Max(_maxTickMs, ms);
+                TickHistogram[Math.Min(TickHistogram.Length - 1, (int)Math.Ceiling(ms * 10))]++;
+                if (ms > 2)
+                    _slowTicks++;
+                _timedTicks++;
+            }
         }
     }
 
@@ -2171,6 +2223,9 @@ public static class TacticalIntegration
             }
 
             AiBudgetSample(seconds);
+            if (!PerformanceDiagnostics)
+                return;
+            _diagnosticsSampled = true;
             double ms = seconds * 1000.0;
             _frameSamples++;
             _frameSeconds += seconds;
@@ -2271,8 +2326,7 @@ public static class TacticalIntegration
         }
     }
 
-    private static bool OrdinaryRole(WildSpawnType role) => role == WildSpawnType.assault || role
-        == WildSpawnType.assaultGroup || role == WildSpawnType.pmcBEAR || role == WildSpawnType.pmcUSEC;
+    private static bool OrdinaryRole(WildSpawnType role) => role == WildSpawnType.assault || role == WildSpawnType.assaultGroup || role == WildSpawnType.pmcBEAR || role == WildSpawnType.pmcUSEC;
     private static SquadStyle StyleFor(string profile) => AiPersona ? ArchetypeFor(profile) switch
     {
         Archetype.Cautious or Archetype.Rookie => SquadStyle.Guarded,
@@ -2312,8 +2366,10 @@ public static class TacticalIntegration
                 if (Groups.Count >= MaxStates)
                     return null;
                 Groups[id] = g = new GroupState();
+                GroupGc.Enqueue(id);
             }
 
+            g.LastSeen = now;
             if (now < g.NextRoster)
                 return g.RosterValid ? g : null;
             g.NextRoster = now + (LowImpact ? 12 : 8);
@@ -2359,8 +2415,7 @@ public static class TacticalIntegration
                 if (member.BotState != EBotState.Active || string.IsNullOrEmpty(profile))
                     continue;
                 int character = Temperament(profile);
-                int rank = AiPersona ? AiPolicies[(int)ArchetypeFor(profile)].LeaderRank : character
-                    == 1 ? 4 : character == 3 ? 3 : character == 0 ? 2 : 1;
+                int rank = AiPersona ? AiPolicies[(int)ArchetypeFor(profile)].LeaderRank : character == 1 ? 4 : character == 3 ? 3 : character == 0 ? 2 : 1;
                 if (best == null || rank > bestRank || (rank == bestRank && member.Id < best.Id))
                 {
                     second = best;
@@ -2422,12 +2477,10 @@ public static class TacticalIntegration
             // commanders may take the next turn. This is only a short
             // preference window, never a hard block on native decisions.
             int subordinate = best != null && best.Id != leader.Id ? best.Id : second?.Id ?? leader.Id;
-            int preferred = g.Style == SquadStyle.Mobile && leader.BotState
-                == EBotState.Active ? leader.Id : subordinate;
+            int preferred = g.Style == SquadStyle.Mobile && leader.BotState == EBotState.Active ? leader.Id : subordinate;
             if (preferred == g.MovingBot && subordinate != preferred)
                 preferred = subordinate;
-            else if (preferred == g.MovingBot && g.Style != SquadStyle.Guarded && leader.Id != preferred
-                && leader.BotState == EBotState.Active)
+            else if (preferred == g.MovingBot && g.Style != SquadStyle.Guarded && leader.Id != preferred && leader.BotState == EBotState.Active)
                 preferred = leader.Id;
             g.PreferredMoverId = preferred;
             g.Leader = leader;
@@ -2445,8 +2498,7 @@ public static class TacticalIntegration
 
     private static bool MutualAlly(BotOwner bot, GroupState g, double now, bool count = false)
     {
-        if (!g.RosterValid || now - g.LastRoster > 20 || g.Leader == null || g.Leader.IsDead || g.Leader.BotState
-            != EBotState.Active || g.RosterCount < 2)
+        if (!g.RosterValid || now - g.LastRoster > 20 || g.Leader == null || g.Leader.IsDead || g.Leader.BotState != EBotState.Active || g.RosterCount < 2)
         {
             if (count)
                 _allyStale++;
@@ -2524,8 +2576,7 @@ public static class TacticalIntegration
             return native;
         }
 
-        if (!GroupLeadership || !AlliedCooperation || _groupSensorFailed || bot.BotsGroup == null
-            || bot.BotsGroup.MembersCount != 1)
+        if (!GroupLeadership || !AlliedCooperation || _groupSensorFailed || bot.BotsGroup == null || bot.BotsGroup.MembersCount != 1)
         {
             LeaveAssociation(state);
             return null;
@@ -2535,8 +2586,7 @@ public static class TacticalIntegration
         {
             if (state.AlliedGroupId >= 0)
             {
-                if (now >= state.AllianceUntil || !Groups.TryGetValue(state.AlliedGroupId, out var existing)
-                    || !existing.RosterValid || now - existing.LastRoster > 20)
+                if (now >= state.AllianceUntil || !Groups.TryGetValue(state.AlliedGroupId, out var existing) || !existing.RosterValid || now - existing.LastRoster > 20)
                 {
                     LeaveAssociation(state);
                     state.NextAlliance = now + 25;
@@ -2562,9 +2612,7 @@ public static class TacticalIntegration
             // A pending offer is advisory only. Revalidate it periodically
             // without touching the native task or selecting a combat squad.
             state.NextAlliance = now + (LowImpact ? 15 : 10);
-            if (bot.Memory == null || bot.Memory.GoalEnemy != null || bot.Memory.IsUnderFire || bot.Mover == null
-                || bot.Medecine == null || bot.Medecine.Using || bot.ShootData == null || bot.ShootData.Shooting
-                || bot.Memory.IsHit(10f))
+            if (bot.Memory == null || bot.Memory.GoalEnemy != null || bot.Memory.IsUnderFire || bot.Mover == null || bot.Medecine == null || bot.Medecine.Using || bot.ShootData == null || bot.ShootData.Shooting || bot.Memory.IsHit(10f))
             {
                 if (state.PendingAlliedGroupId >= 0)
                 {
@@ -2587,14 +2635,10 @@ public static class TacticalIntegration
                 return null;
             _soloChecks++;
             Activity activity = ReadNativeActivity(bot, state);
-            bool idle = activity == Activity.Idle && !bot.Mover.IsMoving && !bot.Mover.HasPathAndNoComplete
-                && !bot.Mover.Pause && !bot.Mover.Blocked && bot.Mover.CurrentState == global::EBotMoverState.Default
-                && bot.BotRequestController != null && bot.BotRequestController.CurRequest == null
-                && !bot.BotRequestController.HaveActivatedRequests() && !state.TrackingOwnMove;
+            bool idle = activity == Activity.Idle && !bot.Mover.IsMoving && !bot.Mover.HasPathAndNoComplete && !bot.Mover.Pause && !bot.Mover.Blocked && bot.Mover.CurrentState == global::EBotMoverState.Default && bot.BotRequestController != null && bot.BotRequestController.CurRequest == null && !bot.BotRequestController.HaveActivatedRequests() && !state.TrackingOwnMove;
             if (idle)
                 _soloQuiet++;
-            if (activity == Activity.Unknown || activity == Activity.Alert || activity == Activity.Healing || activity
-                == Activity.Extract)
+            if (activity == Activity.Unknown || activity == Activity.Alert || activity == Activity.Healing || activity == Activity.Extract)
             {
                 _socialBlocked++;
                 return null;
@@ -2603,16 +2647,14 @@ public static class TacticalIntegration
             if (state.PendingAlliedGroupId >= 0)
             {
                 int pendingId = state.PendingAlliedGroupId;
-                if (now >= state.PendingAllianceUntil || !Groups.TryGetValue(pendingId, out var pending)
-                    || !MutualAlly(bot, pending, now))
+                if (now >= state.PendingAllianceUntil || !Groups.TryGetValue(pendingId, out var pending) || !MutualAlly(bot, pending, now))
                 {
                     _socialPendingExpired++;
                     LeaveAssociation(state);
                     return null;
                 }
 
-                if (!idle || pending.Leader?.Memory == null || pending.Leader.Memory.GoalEnemy != null
-                    || pending.Leader.Memory.IsUnderFire)
+                if (!idle || pending.Leader?.Memory == null || pending.Leader.Memory.GoalEnemy != null || pending.Leader.Memory.IsUnderFire)
                 {
                     _socialDeferred++;
                     return null;
@@ -2640,14 +2682,12 @@ public static class TacticalIntegration
             int groupCount = Groups.Count;
             int first = groupCount > 0 ? _groupProbeCursor % groupCount : 0;
             long probeStart = Stopwatch.GetTimestamp();
-            for (int pass = 0; pass < 2 && checkedCount < MaxGroupCandidates && visited < MaxGroupCandidates
-                * 2; pass++)
+            for (int pass = 0; pass < 2 && checkedCount < MaxGroupCandidates && visited < MaxGroupCandidates * 2; pass++)
             {
                 index = 0;
                 foreach (var pair in Groups)
                 {
-                    if (checkedCount >= MaxGroupCandidates || visited >= MaxGroupCandidates * 2 || (visited > 0
-                        && Stopwatch.GetElapsedTime(probeStart).TotalMilliseconds >= 0.6))
+                    if (checkedCount >= MaxGroupCandidates || visited >= MaxGroupCandidates * 2 || (visited > 0 && Stopwatch.GetElapsedTime(probeStart).TotalMilliseconds >= 0.6))
                         break;
                     int at = index++;
                     if (pass == 0 && at < first)
@@ -2746,9 +2786,7 @@ public static class TacticalIntegration
         return go != null && Finite(go.Position) && (go.Position - position).sqrMagnitude <= 2.25f;
     }
 
-    private static bool NativeCoverDecision(BotLogicDecision decision) => decision == BotLogicDecision.goToCoverPoint
-        || decision == BotLogicDecision.goToCoverPointTactical || decision == BotLogicDecision.runToCover || decision
-        == BotLogicDecision.runToCoverZigZag;
+    private static bool NativeCoverDecision(BotLogicDecision decision) => decision == BotLogicDecision.goToCoverPoint || decision == BotLogicDecision.goToCoverPointTactical || decision == BotLogicDecision.runToCover || decision == BotLogicDecision.runToCoverZigZag;
     private static void WatchOneCoverMove(double now)
     {
         if (CoverWatches.Count == 0)
@@ -2763,8 +2801,7 @@ public static class TacticalIntegration
             if (!remove)
             {
                 var bot = item.Bot;
-                if (bot == null || bot.IsDead || bot.BotState != EBotState.Active || !States.TryGetValue(bot.Id,
-                    out var current) || !ReferenceEquals(current, state) || bot.ProfileId != state.ProfileId)
+                if (bot == null || bot.IsDead || bot.BotState != EBotState.Active || !States.TryGetValue(bot.Id, out var current) || !ReferenceEquals(current, state) || bot.ProfileId != state.ProfileId)
                 {
                     if (state.TrackingOwnMove)
                     {
@@ -2826,9 +2863,7 @@ public static class TacticalIntegration
             if (!remove)
             {
                 var bot = item.Bot;
-                if (bot == null || bot.IsDead || bot.BotState != EBotState.Active || !States.TryGetValue(bot.Id,
-                    out var current) || !ReferenceEquals(current, state) || bot.ProfileId != state.ProfileId
-                    || !IdleGoals)
+                if (bot == null || bot.IsDead || bot.BotState != EBotState.Active || !States.TryGetValue(bot.Id, out var current) || !ReferenceEquals(current, state) || bot.ProfileId != state.ProfileId || !IdleGoals)
                 {
                     CancelAmbientTracking(state);
                     remove = true;
@@ -2888,22 +2923,18 @@ public static class TacticalIntegration
         if (controller == null)
             return LocalVeto.Unknown;
         var request = controller.CurRequest;
-        bool ownRequest = !state.HoldPatrol && !state.DirectAmbientMove && SameRequest(request,
-            state.RequestedDestination);
+        bool ownRequest = !state.HoldPatrol && !state.DirectAmbientMove && SameRequest(request, state.RequestedDestination);
         if (request != null && !ownRequest)
             return LocalVeto.Request;
         if ((state.HoldPatrol || state.DirectAmbientMove) && controller.HaveActivatedRequests())
             return LocalVeto.Request;
         if (!TryNativeDecision(bot, out var decision))
             return LocalVeto.Unknown;
-        if (decision == BotLogicDecision.goToLootPointNode || decision == BotLogicDecision.deadBody || decision
-            == BotLogicDecision.botTakeItem || decision == BotLogicDecision.botDropItem)
+        if (decision == BotLogicDecision.goToLootPointNode || decision == BotLogicDecision.deadBody || decision == BotLogicDecision.botTakeItem || decision == BotLogicDecision.botDropItem)
             return LocalVeto.Loot;
         if (decision == BotLogicDecision.goToExfiltrationPointNode || decision == BotLogicDecision.leaveMap)
             return LocalVeto.Extract;
-        if (decision == BotLogicDecision.heal || decision == BotLogicDecision.healStimulators || decision
-            == BotLogicDecision.healAnotherTarget || decision == BotLogicDecision.eatDrink || decision
-            == BotLogicDecision.repairMalfunction)
+        if (decision == BotLogicDecision.heal || decision == BotLogicDecision.healStimulators || decision == BotLogicDecision.healAnotherTarget || decision == BotLogicDecision.eatDrink || decision == BotLogicDecision.repairMalfunction)
             return LocalVeto.Medicine;
         var patrol = bot.PatrollingData;
         var loot = patrol?.LootData;
@@ -2911,8 +2942,7 @@ public static class TacticalIntegration
             return LocalVeto.Unknown;
         if (patrol.ExfiltrationData.CachedExfiltrationPoint != null)
             return LocalVeto.Extract;
-        if (loot.IsAtLootPoint || loot.CachedLootPoint != null || (bot.DeadBodyWork != null
-            && bot.DeadBodyWork.ShallUse))
+        if (loot.IsAtLootPoint || loot.CachedLootPoint != null || (bot.DeadBodyWork != null && bot.DeadBodyWork.ShallUse))
             return LocalVeto.Loot;
         var cluster = loot.TargetLootCluster;
         bool flag = loot.ClusterLootingNow();
@@ -2924,9 +2954,7 @@ public static class TacticalIntegration
                 return LocalVeto.Unknown;
             // A disappearing or completed reservation is not new work.
             // A new identity/start, new flag, or regression to uncompleted is.
-            if (id != state.IssuedClusterId || (flag && !state.IssuedClusterFlag && id < 0) || Math.Abs(begin
-                - state.IssuedClusterBegin) > 0.001 || (state.IssuedClusterCompleted && cluster != null
-                && !cluster.Looted))
+            if (id != state.IssuedClusterId || (flag && !state.IssuedClusterFlag && id < 0) || Math.Abs(begin - state.IssuedClusterBegin) > 0.001 || (state.IssuedClusterCompleted && cluster != null && !cluster.Looted))
                 return LocalVeto.NewReservation;
             if (count)
                 _unchangedReservations++;
@@ -2935,10 +2963,7 @@ public static class TacticalIntegration
         // The native AI may adopt a generic goToPoint node. Accept this
         // only with our queued request or an actual matching/previously
         // started route, never simply because the decision name matches.
-        bool ourGenericNode = decision == BotLogicDecision.goToPoint && (ownRequest || (state.RouteMatched
-            && state.RouteMismatchSince == 0 && bot.Mover != null && (PathMatches(bot.Mover,
-            state.RequestedDestination) || (!bot.Mover.HasPathAndNoComplete && !bot.Mover.IsMoving
-            && (state.LocalStarted || state.PathLostSince > 0)))));
+        bool ourGenericNode = decision == BotLogicDecision.goToPoint && (ownRequest || (state.RouteMatched && state.RouteMismatchSince == 0 && bot.Mover != null && (PathMatches(bot.Mover, state.RequestedDestination) || (!bot.Mover.HasPathAndNoComplete && !bot.Mover.IsMoving && (state.LocalStarted || state.PathLostSince > 0)))));
         if (!QuietDecision(decision) && !ourGenericNode)
             return LocalVeto.Decision;
         return LocalVeto.None;
@@ -2967,8 +2992,7 @@ public static class TacticalIntegration
     {
         if (!state.TrackingOwnMove)
             return;
-        if (state.MovePurpose != MoveKind.Combat && (!IdleGoals || ((state.DirectAmbientMove || state.HoldPatrol)
-            && !DirectNavigation)))
+        if (state.MovePurpose != MoveKind.Combat && (!IdleGoals || ((state.DirectAmbientMove || state.HoldPatrol) && !DirectNavigation)))
         {
             CancelAmbientTracking(state);
             return;
@@ -3045,8 +3069,7 @@ public static class TacticalIntegration
             try
             {
                 var activeRequest = bot.BotRequestController?.CurRequest;
-                bool own = !state.HoldPatrol && !state.NativeCoverMove && !state.DirectAmbientMove
-                    && SameRequest(activeRequest, state.RequestedDestination);
+                bool own = !state.HoldPatrol && !state.NativeCoverMove && !state.DirectAmbientMove && SameRequest(activeRequest, state.RequestedDestination);
                 // A new native request takes precedence over our direct route,
                 // even if its destination looks similar.
                 if (!combat && activeRequest != null && !own)
@@ -3073,8 +3096,7 @@ public static class TacticalIntegration
 
                     state.RouteMismatchSince = 0;
                     state.PathLostSince = 0;
-                    if (state.NativeCoverMove && !state.CoverStarted && state.MoveObserved && remaining
-                        <= state.CoverInitialDistance - 0.60)
+                    if (state.NativeCoverMove && !state.CoverStarted && state.MoveObserved && remaining <= state.CoverInitialDistance - 0.60)
                     {
                         state.CoverStarted = true;
                         _coverStarted++;
@@ -3082,10 +3104,7 @@ public static class TacticalIntegration
                             _planStarted++;
                     }
                 }
-                else if ((state.NativeCoverMove && (activeRequest != null || (active
-                    && !SameCover(bot.Memory?.CurCustomCoverPoint, state.RequestedDestination, state.CoverTargetId))))
-                    || (activeRequest != null && !own && state.RequestObserved) || (active && !same && !own
-                    && (state.RouteMatched || now - state.MoveIssued >= (state.DirectAmbientMove ? 2 : 8))))
+                else if ((state.NativeCoverMove && (activeRequest != null || (active && !SameCover(bot.Memory?.CurCustomCoverPoint, state.RequestedDestination, state.CoverTargetId)))) || (activeRequest != null && !own && state.RequestObserved) || (active && !same && !own && (state.RouteMatched || now - state.MoveIssued >= (state.DirectAmbientMove ? 2 : 8))))
                 {
                     if (state.RouteMismatchSince == 0)
                         state.RouteMismatchSince = now;
@@ -3140,18 +3159,14 @@ public static class TacticalIntegration
             }
         }
 
-        if (!combat && state.HoldRoute && !state.HoldChanged && now - state.MoveIssued >= 0.2 && TryNativeDecision(bot,
-            out var updated) && updated != BotLogicDecision.holdPosition)
+        if (!combat && state.HoldRoute && !state.HoldChanged && now - state.MoveIssued >= 0.2 && TryNativeDecision(bot, out var updated) && updated != BotLogicDecision.holdPosition)
         {
             state.HoldChanged = true;
             _holdChanged++;
         }
 
-        bool localEvidence = !state.HoldRoute || state.LocalStarted || state.PathLostSince == 0 || (now
-            - state.PathLostSince <= 1.5 && remaining <= 1.5);
-        if (!combat && localEvidence && !state.LocalStarted && !_routeSensorFailed && state.RouteMatched
-            && state.RouteMismatchSince == 0 && state.MoveObserved && remaining <= (state.MoveOrigin
-            - state.RequestedDestination).magnitude - 0.60)
+        bool localEvidence = !state.HoldRoute || state.LocalStarted || state.PathLostSince == 0 || (now - state.PathLostSince <= 1.5 && remaining <= 1.5);
+        if (!combat && localEvidence && !state.LocalStarted && !_routeSensorFailed && state.RouteMatched && state.RouteMismatchSince == 0 && state.MoveObserved && remaining <= (state.MoveOrigin - state.RequestedDestination).magnitude - 0.60)
         {
             state.LocalStarted = true;
             _localStarted++;
@@ -3166,11 +3181,7 @@ public static class TacticalIntegration
         // For combat, a request or path status alone is not evidence.
         // Confirm matched route and actual movement toward its target. If the
         // engine completed between polls, immediate path capture still counts.
-        bool validArrival = state.NativeCoverMove ? state.RouteMatched && !_routeSensorFailed
-            && state.RouteMismatchSince == 0 && state.MoveObserved && remaining <= state.CoverInitialDistance
-            - 0.60 : localEvidence && state.MoveObserved && state.RouteMatched && !_routeSensorFailed
-            && state.RouteMismatchSince == 0 && remaining <= (state.MoveOrigin - state.RequestedDestination).magnitude
-            - 0.60;
+        bool validArrival = state.NativeCoverMove ? state.RouteMatched && !_routeSensorFailed && state.RouteMismatchSince == 0 && state.MoveObserved && remaining <= state.CoverInitialDistance - 0.60 : localEvidence && state.MoveObserved && state.RouteMatched && !_routeSensorFailed && state.RouteMismatchSince == 0 && remaining <= (state.MoveOrigin - state.RequestedDestination).magnitude - 0.60;
         if (!combat && (now >= state.NextMoveActivityCheck || (remaining <= 1.5 && validArrival)))
         {
             state.NextMoveActivityCheck = now + (LowImpact ? 6 : 3);
@@ -3226,6 +3237,7 @@ public static class TacticalIntegration
                 metrics.LocalArrived++;
                 state.LocalFailures = 0;
                 state.LocalRetryAfter = 0;
+                HumanNote(state, HumanEvent.RouteArrived, now);
                 if (state.ClusterOwnMove)
                     _clusterArrivals++;
                 if (state.HoldPatrol)
@@ -3267,8 +3279,7 @@ public static class TacticalIntegration
         }
 
         // A recovered combat path has a shorter no-progress limit; quiet requests keep their grace period.
-        double noProgress =
-            state.NativeCoverMove ? (state.CoverStarted ? 10.0 : 7.0) : state.DirectAmbientMove ? (state.LocalStarted ? 12.0 : 9.0) : state.MoveObserved ? 12.0 : 18.0;
+        double noProgress = state.NativeCoverMove ? (state.CoverStarted ? 10.0 : 7.0) : state.DirectAmbientMove ? (state.LocalStarted ? 12.0 : 9.0) : state.MoveObserved ? 12.0 : 18.0;
         if (now - state.LastProgress <= noProgress && now <= state.MoveExpires)
             return;
         state.TrackingOwnMove = false;
@@ -3299,6 +3310,7 @@ public static class TacticalIntegration
         {
             _ambientStalled++;
             metrics.LocalFailed++;
+            HumanNote(state, HumanEvent.RouteFailed, now);
             if (state.DirectAmbientMove)
                 _directStalled++;
             if (!state.MoveObserved)
@@ -3327,8 +3339,7 @@ public static class TacticalIntegration
 
             // A failed accepted queue is not retried immediately. Permit
             // one direct trial only on a later proven idle slot.
-            if ((AiQueueFirst || state.HoldRoute) && !state.DirectAmbientMove && !state.MoveObserved
-                && !state.HoldPatrol)
+            if ((AiQueueFirst || state.HoldRoute) && !state.DirectAmbientMove && !state.MoveObserved && !state.HoldPatrol)
             {
                 _aiQueueStalls++;
                 if (!state.HoldRoute && DirectNavigation && !_directSensorFailed && !_routeSensorFailed)
@@ -3359,6 +3370,7 @@ public static class TacticalIntegration
         TrackOwnMove(bot, state, now);
         var enemy = memory.GoalEnemy;
         GroupState? squad = ObserveSquad(bot, state, now);
+        HumanObserve(bot, state, squad, now);
         if (enemy == null)
         {
             state.EnemyId = "";
@@ -3464,8 +3476,7 @@ public static class TacticalIntegration
         bool decisionKnown = TryNativeDecision(bot, out var nativeDecision);
         if (decisionKnown && NativeCoverDecision(nativeDecision))
         {
-            TryRecoverCoverAction(bot, state, now, squad, enemy.PersonalLastPos, enemy.HaveSeenPersonal, visible,
-                wounded, nativeDecision, false);
+            TryRecoverCoverAction(bot, state, now, squad, enemy.PersonalLastPos, enemy.HaveSeenPersonal, visible, wounded, nativeDecision, false);
             return;
         }
 
@@ -3475,8 +3486,7 @@ public static class TacticalIntegration
         // a visible contact, an active path or a native task.
         if (decisionKnown && OwnCoverDecision(nativeDecision) && AutonomousCoverEligible(bot, state, now))
         {
-            TryRecoverCoverAction(bot, state, now, squad, enemy.PersonalLastPos, true, false, wounded, nativeDecision,
-                true);
+            TryRecoverCoverAction(bot, state, now, squad, enemy.PersonalLastPos, true, false, wounded, nativeDecision, true);
             if (state.TrackingOwnMove)
                 return;
         }
@@ -3537,11 +3547,7 @@ public static class TacticalIntegration
 
         // An optional additional survival preference; never interrupt
         // shooting, medicine, an active path or a request for this new action.
-        bool survival = AiPersona && wounded && enemy.HaveSeenPersonal && (visible || now - state.LastVisible
-            <= RecentContact) && !memory.IsInCover && mover != null && !mover.IsMoving && !mover.HasPathAndNoComplete
-            && !mover.Pause && !mover.Blocked && mover.CurrentState == global::EBotMoverState.Default && bot.ShootData
-            != null && !bot.ShootData.Shooting && bot.BotRequestController != null
-            && !bot.BotRequestController.HaveActivatedRequests();
+        bool survival = AiPersona && wounded && enemy.HaveSeenPersonal && (visible || now - state.LastVisible <= RecentContact) && !memory.IsInCover && mover != null && !mover.IsMoving && !mover.HasPathAndNoComplete && !mover.Pause && !mover.Blocked && mover.CurrentState == global::EBotMoverState.Default && bot.ShootData != null && !bot.ShootData.Shooting && bot.BotRequestController != null && !bot.BotRequestController.HaveActivatedRequests();
         if (survival && !underFire && !recentHit)
         {
             RequestTactic(bot, state, BotCurrentTactic.Protect, now, 8f);
@@ -3567,10 +3573,7 @@ public static class TacticalIntegration
         bool recentContact = now - state.LastVisible <= RecentContact;
         if (!recentContact || visible || enemy.CanShoot)
             return;
-        if (groupState != null && groupState.SupportUntil > now && groupState.EnemyId == enemyId
-            && groupState.MovingBot != bot.Id && memory.IsInCover && States.TryGetValue(groupState.MovingBot,
-            out var movingState) && movingState.TrackingOwnMove && movingState.MovePurpose == MoveKind.Combat
-            && movingState.MoveObserved && movingState.RouteMatched)
+        if (groupState != null && groupState.SupportUntil > now && groupState.EnemyId == enemyId && groupState.MovingBot != bot.Id && memory.IsInCover && States.TryGetValue(groupState.MovingBot, out var movingState) && movingState.TrackingOwnMove && movingState.MovePurpose == MoveKind.Combat && movingState.MoveObserved && movingState.RouteMatched)
         {
             RequestTactic(bot, state, BotCurrentTactic.Ambush, now, 5f);
             _supportOrders++;
@@ -3580,8 +3583,7 @@ public static class TacticalIntegration
 
         // Each profile chooses different bounded native behavior after loss of contact.
         // Health, previous unsuccessful requests and temperament affect the next choice.
-        if (memory.IsInCover && !underFire && (wounded || temperament == 0 || state.Adaptation >= 2) && state.IdleSince
-            != 0 && now - state.IdleSince >= 4 && enemy.HaveSeenPersonal)
+        if (memory.IsInCover && !underFire && (wounded || temperament == 0 || state.Adaptation >= 2) && state.IdleSince != 0 && now - state.IdleSince >= 4 && enemy.HaveSeenPersonal)
         {
             int preferWait = wounded ? 90 : temperament == 0 ? 75 : 55;
             if (Roll(state, 100) < preferWait)
@@ -3596,12 +3598,7 @@ public static class TacticalIntegration
         // Request the game's existing protection tactic once, then wait for
         // its native cover action. Cover recovery below is the only direct
         // combat navigation entry point.
-        if (!CoverRecovery || _coverMoveFailed || _routeSensorFailed || !EnableGroupReposition || underFire
-            || !enemy.HaveSeenPersonal || memory.IsInCover || mover == null || mover.IsMoving
-            || mover.HasPathAndNoComplete || mover.Pause || mover.Blocked || mover.CurrentState
-            != global::EBotMoverState.Default || state.IdleSince == 0 || now - state.IdleSince < 3 || now
-            < state.NextCoverIntent || bot.BotRequestController == null || bot.BotRequestController.CurRequest != null
-            || bot.BotRequestController.HaveActivatedRequests() || bot.ShootData == null || bot.ShootData.Shooting)
+        if (!CoverRecovery || _coverMoveFailed || _routeSensorFailed || !EnableGroupReposition || underFire || !enemy.HaveSeenPersonal || memory.IsInCover || mover == null || mover.IsMoving || mover.HasPathAndNoComplete || mover.Pause || mover.Blocked || mover.CurrentState != global::EBotMoverState.Default || state.IdleSince == 0 || now - state.IdleSince < 3 || now < state.NextCoverIntent || bot.BotRequestController == null || bot.BotRequestController.CurRequest != null || bot.BotRequestController.HaveActivatedRequests() || bot.ShootData == null || bot.ShootData.Shooting)
             return;
         if (groupState != null)
         {
@@ -3631,25 +3628,15 @@ public static class TacticalIntegration
         FirstAction("Native cover intent requested");
     }
 
-    private static bool SameCover(CustomNavigationPoint? point, Vector3 position, int id) => point != null && point.Id
-        == id && Finite(point.Position) && (point.Position - position).sqrMagnitude <= 0.25f;
-    private static bool PrepareCoverPoint(BotOwner bot, BotMover mover, CustomNavigationPoint point, BotState state,
-        double now)
+    private static bool SameCover(CustomNavigationPoint? point, Vector3 position, int id) => point != null && point.Id == id && Finite(point.Position) && (point.Position - position).sqrMagnitude <= 0.25f;
+    private static bool PrepareCoverPoint(BotOwner bot, BotMover mover, CustomNavigationPoint point, BotState state, double now)
     {
-        if (_coverMoveFailed || state.PreparedCover || state.TrackingOwnMove || !TryNativeDecision(bot,
-            out var decision) || (decision != BotLogicDecision.holdPosition && decision
-            != BotLogicDecision.shootFromPlace))
+        if (_coverMoveFailed || state.PreparedCover || state.TrackingOwnMove || !TryNativeDecision(bot, out var decision) || (decision != BotLogicDecision.holdPosition && decision != BotLogicDecision.shootFromPlace))
             return false;
         var memory = bot.Memory;
         var request = bot.BotRequestController;
         Vector3 origin = bot.Position, destination = point.Position;
-        if (memory == null || memory.IsInCover || memory.CurCustomCoverPoint != null || memory.IsUnderFire
-            || memory.GoalEnemy == null || memory.GoalEnemy.IsVisible || memory.GoalEnemy.CanShoot || request == null
-            || request.CurRequest != null || request.HaveActivatedRequests() || mover.IsMoving
-            || mover.HasPathAndNoComplete || mover.Pause || mover.Blocked || mover.CurrentState
-            != global::EBotMoverState.Default || bot.Medecine == null || bot.Medecine.Using || bot.ShootData == null
-            || bot.ShootData.Shooting || !Finite(origin) || !Finite(destination) || (origin - destination).sqrMagnitude
-            <= 2.25f || point.IsSpotted || !point.IsFreeById(bot.Id))
+        if (memory == null || memory.IsInCover || memory.CurCustomCoverPoint != null || memory.IsUnderFire || memory.GoalEnemy == null || memory.GoalEnemy.IsVisible || memory.GoalEnemy.CanShoot || request == null || request.CurRequest != null || request.HaveActivatedRequests() || mover.IsMoving || mover.HasPathAndNoComplete || mover.Pause || mover.Blocked || mover.CurrentState != global::EBotMoverState.Default || bot.Medecine == null || bot.Medecine.Using || bot.ShootData == null || bot.ShootData.Shooting || !Finite(origin) || !Finite(destination) || (origin - destination).sqrMagnitude <= 2.25f || point.IsSpotted || !point.IsFreeById(bot.Id))
             return false;
         long started = Stopwatch.GetTimestamp();
         try
@@ -3691,9 +3678,7 @@ public static class TacticalIntegration
             return;
         try
         {
-            if (!CoverRecovery || _coverMoveFailed || _routeSensorFailed || state.TrackingOwnMove
-                || (state.PreparedIndependent && !NewRouteSelection) || !SameCover(bot.Memory?.CurCustomCoverPoint,
-                state.PreparedDestination, state.PreparedId))
+            if (!CoverRecovery || _coverMoveFailed || _routeSensorFailed || state.TrackingOwnMove || (state.PreparedIndependent && !NewRouteSelection) || !SameCover(bot.Memory?.CurCustomCoverPoint, state.PreparedDestination, state.PreparedId))
             {
                 ClearPreparedCover(state, true);
                 _preparedAbandoned++;
@@ -3777,8 +3762,7 @@ public static class TacticalIntegration
         Personality(state).Reposition++;
         if (groupState != null)
         {
-            groupState.NextMove = now + (groupState.Style == SquadStyle.Guarded ? 17 : groupState.Style
-                == SquadStyle.Mobile ? 9 : GroupInterval);
+            groupState.NextMove = now + (groupState.Style == SquadStyle.Guarded ? 17 : groupState.Style == SquadStyle.Mobile ? 9 : GroupInterval);
             groupState.MovingBot = bot.Id;
             groupState.CommandPending = false;
             groupState.EnemyId = state.EnemyId;
@@ -3799,9 +3783,7 @@ public static class TacticalIntegration
     {
         var mem = bot.Memory;
         var enemy = mem?.GoalEnemy;
-        return mem != null && enemy != null && !mem.IsInCover && !mem.IsUnderFire && enemy.HaveSeenPersonal
-            && !enemy.IsVisible && !enemy.CanShoot && now - state.LastVisible <= RecentContact
-            && !state.TrackingOwnMove;
+        return mem != null && enemy != null && !mem.IsInCover && !mem.IsUnderFire && enemy.HaveSeenPersonal && !enemy.IsVisible && !enemy.CanShoot && now - state.LastVisible <= RecentContact && !state.TrackingOwnMove;
     }
 
     private static void QueueCoverOpportunity(BotOwner bot, BotState state, double now)
@@ -3844,10 +3826,7 @@ public static class TacticalIntegration
         bool keep = false;
         try
         {
-            if (bot != null && !bot.IsDead && bot.BotState == EBotState.Active && States.TryGetValue(bot.Id,
-                out var current) && ReferenceEquals(current, state) && bot.ProfileId == state.ProfileId && now
-                < state.CoverProbeUntil && !state.TrackingOwnMove && Ordinary(bot) && bot.Memory?.GoalEnemy != null
-                && TryNativeDecision(bot, out var decision))
+            if (bot != null && !bot.IsDead && bot.BotState == EBotState.Active && States.TryGetValue(bot.Id, out var current) && ReferenceEquals(current, state) && bot.ProfileId == state.ProfileId && now < state.CoverProbeUntil && !state.TrackingOwnMove && Ordinary(bot) && bot.Memory?.GoalEnemy != null && TryNativeDecision(bot, out var decision))
             {
                 var enemy = bot.Memory.GoalEnemy;
                 bool native = NativeCoverDecision(decision);
@@ -3860,23 +3839,17 @@ public static class TacticalIntegration
                         state.LastVisible = now;
                     if (state.EnemyId == enemy.ProfileId)
                     {
-                        if (bot.Mover != null && StableCoverWindow(bot, bot.Mover, state, decision, now, false) && now
-                            >= state.NextCoverRecovery && now >= _nextCoverQuery)
+                        if (bot.Mover != null && StableCoverWindow(bot, bot.Mover, state, decision, now, false) && now >= state.NextCoverRecovery && now >= _nextCoverQuery)
                         {
                             _coverWaitReady++;
                             var squad = ObserveSquad(bot, state, now);
-                            TryRecoverCoverAction(bot, state, now, squad, enemy.PersonalLastPos, enemy.HaveSeenPersonal,
-                                visible, state.HealthKnown && state.Wounded, decision, autonomous);
+                            TryRecoverCoverAction(bot, state, now, squad, enemy.PersonalLastPos, enemy.HaveSeenPersonal, visible, state.HealthKnown && state.Wounded, decision, autonomous);
                         }
                         else if (bot.Mover != null && !bot.Mover.IsMoving && !bot.Mover.HasPathAndNoComplete)
                         {
                             // Refresh only the already verified stationary sample.
                             // No new path lookup is performed here.
-                            if (!bot.Mover.Pause && !bot.Mover.Blocked && bot.Mover.CurrentState
-                                == global::EBotMoverState.Default && bot.BotRequestController != null
-                                && bot.BotRequestController.CurRequest == null
-                                && !bot.BotRequestController.HaveActivatedRequests() && bot.Medecine != null
-                                && !bot.Medecine.Using && bot.ShootData != null && !bot.ShootData.Shooting)
+                            if (!bot.Mover.Pause && !bot.Mover.Blocked && bot.Mover.CurrentState == global::EBotMoverState.Default && bot.BotRequestController != null && bot.BotRequestController.CurRequest == null && !bot.BotRequestController.HaveActivatedRequests() && bot.Medecine != null && !bot.Medecine.Using && bot.ShootData != null && !bot.ShootData.Shooting)
                                 StableCoverWindow(bot, bot.Mover, state, decision, now, true);
                             else
                                 state.CoverIdleSince = state.CoverIdleLast = 0;
@@ -3885,9 +3858,7 @@ public static class TacticalIntegration
                             state.CoverIdleSince = state.CoverIdleLast = 0;
                         // A moving native cover action may become stationary
                         // before the next full round. Observe, never interrupt it.
-                        keep = !state.TrackingOwnMove && !bot.Memory.IsInCover && now < state.CoverProbeUntil
-                            && bot.Mover != null && (state.CoverIdleSince > 0 || bot.Mover.IsMoving
-                            || bot.Mover.HasPathAndNoComplete);
+                        keep = !state.TrackingOwnMove && !bot.Memory.IsInCover && now < state.CoverProbeUntil && bot.Mover != null && (state.CoverIdleSince > 0 || bot.Mover.IsMoving || bot.Mover.HasPathAndNoComplete);
                     }
                 }
             }
@@ -3908,11 +3879,9 @@ public static class TacticalIntegration
             _coverWaitCursor++;
     }
 
-    private static bool StableCoverWindow(BotOwner bot, BotMover mover, BotState state, BotLogicDecision decision,
-        double now, bool observe)
+    private static bool StableCoverWindow(BotOwner bot, BotMover mover, BotState state, BotLogicDecision decision, double now, bool observe)
     {
-        if (mover.CurrentState != global::EBotMoverState.Default || mover.IsMoving || mover.HasPathAndNoComplete
-            || mover.Pause || mover.Blocked)
+        if (mover.CurrentState != global::EBotMoverState.Default || mover.IsMoving || mover.HasPathAndNoComplete || mover.Pause || mover.Blocked)
             return false;
         Vector3 position = bot.Position;
         double stamp = mover.LastPathSetTime;
@@ -3924,9 +3893,7 @@ public static class TacticalIntegration
             return false;
         }
 
-        bool same = state.CoverIdleSince > 0 && now - state.CoverIdleLast <= (LowImpact ? 25 : 15)
-            && state.CoverIdleDecision == decision && state.CoverIdleImpostor == impostor && Math.Abs(stamp
-            - state.CoverIdleStamp) <= 0.001 && (position - state.CoverIdlePosition).sqrMagnitude <= 0.16f;
+        bool same = state.CoverIdleSince > 0 && now - state.CoverIdleLast <= (LowImpact ? 25 : 15) && state.CoverIdleDecision == decision && state.CoverIdleImpostor == impostor && Math.Abs(stamp - state.CoverIdleStamp) <= 0.001 && (position - state.CoverIdlePosition).sqrMagnitude <= 0.16f;
         if (!same && observe)
         {
             state.CoverIdleSince = now;
@@ -3944,13 +3911,9 @@ public static class TacticalIntegration
         return same && now - state.CoverIdleSince >= (impostor ? 4.0 : 2.0);
     }
 
-    private static bool OwnCoverDecision(BotLogicDecision decision) => decision == BotLogicDecision.holdPosition
-        || decision == BotLogicDecision.shootFromPlace;
-    private static bool CoverDecisionAllowed(BotOwner bot, BotState state, double now, BotLogicDecision decision,
-        bool autonomous) => autonomous ? OwnCoverDecision(decision) && AutonomousCoverEligible(bot, state,
-        now) : NativeCoverDecision(decision);
-    private static void TryRecoverCoverAction(BotOwner bot, BotState state, double now, GroupState? groupState,
-        Vector3 threat, bool personallySeen, bool visible, bool wounded, BotLogicDecision decision, bool autonomous)
+    private static bool OwnCoverDecision(BotLogicDecision decision) => decision == BotLogicDecision.holdPosition || decision == BotLogicDecision.shootFromPlace;
+    private static bool CoverDecisionAllowed(BotOwner bot, BotState state, double now, BotLogicDecision decision, bool autonomous) => autonomous ? OwnCoverDecision(decision) && AutonomousCoverEligible(bot, state, now) : NativeCoverDecision(decision);
+    private static void TryRecoverCoverAction(BotOwner bot, BotState state, double now, GroupState? groupState, Vector3 threat, bool personallySeen, bool visible, bool wounded, BotLogicDecision decision, bool autonomous)
     {
         if (autonomous)
             _ownCoverSamples++;
@@ -4043,9 +4006,7 @@ public static class TacticalIntegration
                 return;
             }
 
-            if (groupState != null && (groupState.NextMove > now || (groupState.MovingBot != bot.Id
-                && States.TryGetValue(groupState.MovingBot, out var previous) && previous.TrackingOwnMove
-                && previous.NativeCoverMove)))
+            if (groupState != null && (groupState.NextMove > now || (groupState.MovingBot != bot.Id && States.TryGetValue(groupState.MovingBot, out var previous) && previous.TrackingOwnMove && previous.NativeCoverMove)))
             {
                 _coverGroupBusy++;
                 state.NextCoverRecovery = Math.Max(state.NextCoverRecovery, now + 3);
@@ -4064,9 +4025,7 @@ public static class TacticalIntegration
             if (selected != null && Finite(priorPosition))
             {
                 float length = (priorPosition - bot.Position).magnitude;
-                usable = length > 1.5f && length <= maxCurrent && Math.Abs(priorPosition.y - bot.Position.y) <= 3f
-                    && !selected.IsSpotted && selected.IsFreeById(bot.Id) && !RecentlyRejected(state, priorPosition,
-                    now);
+                usable = length > 1.5f && length <= maxCurrent && Math.Abs(priorPosition.y - bot.Position.y) <= 3f && !selected.IsSpotted && selected.IsFreeById(bot.Id) && !RecentlyRejected(state, priorPosition, now);
                 if (usable && autonomous)
                     usable = Finite(threat) && selected.CanIHideFromPos(16f, true, true, threat);
             }
@@ -4111,24 +4070,14 @@ public static class TacticalIntegration
         return Finite(last) && (last - destination).sqrMagnitude <= 2.25f;
     }
 
-    private static bool StartCoverMove(BotOwner bot, BotMover mover, CustomNavigationPoint point, BotState state,
-        double now, bool newTarget, bool autonomous = false, CoverAnchor? expectedPrior = null, bool independent =
-        false)
+    private static bool StartCoverMove(BotOwner bot, BotMover mover, CustomNavigationPoint point, BotState state, double now, bool newTarget, bool autonomous = false, CoverAnchor? expectedPrior = null, bool independent = false)
     {
-        if (_coverMoveFailed || _routeSensorFailed || CoverWatches.Count >= MaxCoverWatches || state.TrackingOwnMove
-            || !TryNativeDecision(bot, out var decision) || !CoverDecisionAllowed(bot, state, now, decision,
-            autonomous) || !StableCoverWindow(bot, mover, state, decision, now, false) || (independent
-            && (!NewRouteSelection || !newTarget)))
+        if (_coverMoveFailed || _routeSensorFailed || CoverWatches.Count >= MaxCoverWatches || state.TrackingOwnMove || !TryNativeDecision(bot, out var decision) || !CoverDecisionAllowed(bot, state, now, decision, autonomous) || !StableCoverWindow(bot, mover, state, decision, now, false) || (independent && (!NewRouteSelection || !newTarget)))
             return false;
         var memory = bot.Memory;
         var controller = bot.BotRequestController;
         Vector3 origin = bot.Position, destination = point.Position;
-        if (memory == null || memory.IsInCover || controller == null || controller.CurRequest != null
-            || controller.HaveActivatedRequests() || mover.IsMoving || mover.HasPathAndNoComplete || mover.Pause
-            || mover.Blocked || mover.CurrentState != global::EBotMoverState.Default || bot.Medecine == null
-            || bot.Medecine.Using || bot.ShootData == null || bot.ShootData.Shooting || !Finite(origin)
-            || !Finite(destination) || (origin - destination).sqrMagnitude <= 2.25f || point.IsSpotted
-            || !point.IsFreeById(bot.Id))
+        if (memory == null || memory.IsInCover || controller == null || controller.CurRequest != null || controller.HaveActivatedRequests() || mover.IsMoving || mover.HasPathAndNoComplete || mover.Pause || mover.Blocked || mover.CurrentState != global::EBotMoverState.Default || bot.Medecine == null || bot.Medecine.Using || bot.ShootData == null || bot.ShootData.Shooting || !Finite(origin) || !Finite(destination) || (origin - destination).sqrMagnitude <= 2.25f || point.IsSpotted || !point.IsFreeById(bot.Id))
             return false;
         bool wasImpostor = mover.IsImpostorWorks;
         long started = Stopwatch.GetTimestamp();
@@ -4141,10 +4090,8 @@ public static class TacticalIntegration
             if (newTarget)
             {
                 var old = memory.CurCustomCoverPoint;
-                bool priorMatches = expectedPrior.HasValue ? independent && SameCover(old, expectedPrior.Value.Position,
-                    expectedPrior.Value.Id) : old == null;
-                if (!priorMatches || (expectedPrior.HasValue && (expectedPrior.Value.Id == point.Id
-                    || (expectedPrior.Value.Position - destination).sqrMagnitude < 2.25f)))
+                bool priorMatches = expectedPrior.HasValue ? independent && SameCover(old, expectedPrior.Value.Position, expectedPrior.Value.Id) : old == null;
+                if (!priorMatches || (expectedPrior.HasValue && (expectedPrior.Value.Id == point.Id || (expectedPrior.Value.Position - destination).sqrMagnitude < 2.25f)))
                 {
                     if (independent)
                         _planRefused++;
@@ -4187,8 +4134,7 @@ public static class TacticalIntegration
             }
             else if (!SameCover(memory.CurCustomCoverPoint, destination, point.Id))
                 return false;
-            bool planned = state.PreparedCover && state.PreparedIndependent && now <= state.PreparedUntil
-                && SameCover(memory.CurCustomCoverPoint, state.PreparedDestination, state.PreparedId);
+            bool planned = state.PreparedCover && state.PreparedIndependent && now <= state.PreparedUntil && SameCover(memory.CurCustomCoverPoint, state.PreparedDestination, state.PreparedId);
             if (mover.IsMoving || mover.HasPathAndNoComplete)
             {
                 if (!PathMatches(mover, destination))
@@ -4202,11 +4148,7 @@ public static class TacticalIntegration
             else
             {
                 // No force flag, no direct position or velocity modification.
-                if (memory.IsInCover || !SameCover(memory.CurCustomCoverPoint, destination, point.Id)
-                    || point.IsSpotted || !point.IsFreeById(bot.Id) || controller.CurRequest != null
-                    || controller.HaveActivatedRequests() || mover.Pause || mover.Blocked || bot.Medecine.Using
-                    || bot.ShootData.Shooting || !TryNativeDecision(bot, out decision) || !CoverDecisionAllowed(bot,
-                    state, now, decision, autonomous) || !StableCoverWindow(bot, mover, state, decision, now, false))
+                if (memory.IsInCover || !SameCover(memory.CurCustomCoverPoint, destination, point.Id) || point.IsSpotted || !point.IsFreeById(bot.Id) || controller.CurRequest != null || controller.HaveActivatedRequests() || mover.Pause || mover.Blocked || bot.Medecine.Using || bot.ShootData.Shooting || !TryNativeDecision(bot, out decision) || !CoverDecisionAllowed(bot, state, now, decision, autonomous) || !StableCoverWindow(bot, mover, state, decision, now, false))
                     return false;
                 _coverMoveCalls++;
                 if (autonomous)
@@ -4215,8 +4157,7 @@ public static class TacticalIntegration
                     _impostorCalls++;
                 coverTrace = MiBegin(bot, mover, state, origin, destination, now, 2);
                 var result = mover.GoToPoint(point, true, true);
-                MiResult(coverTrace, mover, result == UnityEngine.AI.NavMeshPathStatus.PathComplete ? 1 : result
-                    == UnityEngine.AI.NavMeshPathStatus.PathPartial ? 2 : 3);
+                MiResult(coverTrace, mover, result == UnityEngine.AI.NavMeshPathStatus.PathComplete ? 1 : result == UnityEngine.AI.NavMeshPathStatus.PathPartial ? 2 : 3);
                 if (result != UnityEngine.AI.NavMeshPathStatus.PathComplete)
                 {
                     if (result == UnityEngine.AI.NavMeshPathStatus.PathPartial)
@@ -4298,32 +4239,52 @@ public static class TacticalIntegration
 
     private static void TryLocalGoal(BotOwner bot, BotState state, double now, GroupState? squad)
     {
+        CountGoalGate(GoalGate.Entered);
         var mem = bot.Memory;
         var group = bot.BotsGroup;
         var mover = bot.Mover;
-        if (_requestSensorFailed || _routeSensorFailed || mem == null || mover == null || mem.GoalEnemy != null
-            || mem.IsUnderFire || state.TrackingOwnMove)
+        if (_requestSensorFailed || _routeSensorFailed || mem == null || mover == null || mem.GoalEnemy != null || mem.IsUnderFire || state.TrackingOwnMove)
         {
+            CountGoalGate(GoalGate.SafetyUnavailable);
             state.QuietSince = 0;
             return;
         }
 
         bool inGroup = group != null && group.MembersCount > 1;
-        if (mover.IsMoving || mover.HasPathAndNoComplete)
+        bool nativeMoving = mover.IsMoving;
+        if (nativeMoving || mover.HasPathAndNoComplete)
         {
+            CountGoalGate(GoalGate.NativeMoving);
+            if (PerformanceDiagnostics)
+            {
+                _quietProbe.Add(nativeMoving ? QuietProbeKind.NativeMoving : state.DormantPath ? QuietProbeKind.DocumentedDormantPath : QuietProbeKind.NativePathOnly);
+            }
+
             state.QuietSince = 0;
             ClearClusterQuiet(state);
             ClearPeaceQuiet(state);
             return;
         }
 
-        if (now < state.NextGoal || now < state.LocalRetryAfter || now < _nextAmbientGoal || now < _nextCoverQuery
-            || now - _lastCombatCover < (LowImpact ? 5 : 3))
-            return;
-        var controller = bot.BotRequestController;
-        if (mover.Pause || mover.Blocked || mover.CurrentState != global::EBotMoverState.Default || controller == null
-            || controller.CurRequest != null || controller.HaveActivatedRequests())
+        if (now < state.NextGoal || now < state.LocalRetryAfter)
         {
+            CountGoalGate(GoalGate.LocalCooldown);
+            if (PerformanceDiagnostics)
+            {
+                _quietProbe.Add(now < state.LocalRetryAfter ? QuietProbeKind.CooldownBackoff : QuietProbeKind.CooldownNextGoal);
+                _quietProbe.Add(QuietProbeCounts.CooldownSample(now, state.QuietProbeSampleAt, state.QuietProbeSampled, state.QuietProbeIdle));
+            }
+
+            return;
+        }
+
+        // Observe the existing idle eligibility even while another NPC is
+        // using the global route-search budget. Native loot/exit lookup has
+        // its own throttle; no local route is searched until RouteReady.
+        var controller = bot.BotRequestController;
+        if (mover.Pause || mover.Blocked || mover.CurrentState != global::EBotMoverState.Default || controller == null || controller.CurRequest != null || controller.HaveActivatedRequests())
+        {
+            CountGoalGate(GoalGate.NativeRequestOrMover);
             state.QuietSince = 0;
             ClearClusterQuiet(state);
             ClearPeaceQuiet(state);
@@ -4333,6 +4294,7 @@ public static class TacticalIntegration
 
         if (mem.IsHit(10f) || bot.ShootData == null || bot.ShootData.Shooting)
         {
+            CountGoalGate(GoalGate.RecentPressure);
             state.QuietSince = 0;
             state.NextGoal = now + 10;
             return;
@@ -4341,6 +4303,21 @@ public static class TacticalIntegration
         Activity current = ReadNativeActivity(bot, state, true);
         if (current != Activity.Idle)
         {
+            CountGoalGate(GoalGate.NativeActivity);
+            if (PerformanceDiagnostics)
+            {
+                _quietProbe.Add(current switch
+                {
+                    Activity.Loot => QuietProbeKind.BusyLoot,
+                    Activity.Patrol => QuietProbeKind.BusyPatrol,
+                    Activity.Moving => QuietProbeKind.BusyMoving,
+                    Activity.Alert => QuietProbeKind.BusyAlert,
+                    Activity.Healing => QuietProbeKind.BusyHealing,
+                    Activity.Extract => QuietProbeKind.BusyExtract,
+                    _ => QuietProbeKind.BusyOther
+                });
+            }
+
             _ambientBusy++;
             switch (current)
             {
@@ -4365,8 +4342,7 @@ public static class TacticalIntegration
             // If already observing a quiet candidate, check around the next
             // regular activity sample, not the full loot cooldown.
             bool observingQuiet = state.ClusterQuietSince > 0 || state.PeaceQuietSince > 0;
-            state.NextGoal = now + (observingQuiet ? (LowImpact ? 12 : 8) : current == Activity.Loot || current
-                == Activity.Extract ? (LowImpact ? 25 : 18) : (LowImpact ? 15 : 10));
+            state.NextGoal = now + (observingQuiet ? (LowImpact ? 12 : 8) : current == Activity.Loot || current == Activity.Extract ? (LowImpact ? 25 : 18) : (LowImpact ? 15 : 10));
             return;
         }
 
@@ -4374,20 +4350,27 @@ public static class TacticalIntegration
         {
             double since = state.ClusterEligible ? state.ClusterQuietSince : state.PeaceQuietSince;
             var p = bot.PatrollingData;
-            if (since <= 0 || now - since < 30 || p == null || p.Status == global::PatrolStatus.pause
-                || p.CurPatrolPoint?.TargetPoint?.ActionData != null || mover.IsImpostorWorks || now
-                < state.NextHoldReview)
+            if (since <= 0 || now - since < 30 || p == null || p.Status == global::PatrolStatus.pause || p.CurPatrolPoint?.TargetPoint?.ActionData != null || mover.IsImpostorWorks || now < state.NextHoldReview)
             {
+                CountGoalGate(GoalGate.HoldReview);
                 _holdSkipped++;
                 state.NextGoal = now + 8;
                 return;
             }
         }
 
-        if (Native22 && TryNativeDecision(bot, out var groupDecision) && groupDecision
-            == BotLogicDecision.followerPatrol)
+        bool requirePeace = HumanGoals || HumanObjectives;
+        BotLogicDecision groupDecision = default;
+        bool decisionKnown = !requirePeace || TryNativeDecision(bot, out groupDecision);
+        if (requirePeace && (!decisionKnown || !PeaceDecision(groupDecision) || groupDecision == BotLogicDecision.followerPatrol))
         {
             // The engine owns formation movement even if our advisory roster selected this bot as leader.
+            CountGoalGate(GoalGate.FormationOrUnknownDecision);
+            if (PerformanceDiagnostics)
+            {
+                _quietProbe.Add(!decisionKnown ? QuietProbeKind.DecisionUnknown : groupDecision == BotLogicDecision.followerPatrol ? QuietProbeKind.DecisionFollower : groupDecision == BotLogicDecision.holdPosition ? QuietProbeKind.DecisionHold : QuietProbeKind.DecisionOther);
+            }
+
             _deferFollower++;
             state.NextGoal = now + (LowImpact ? 20 : 12);
             state.QuietSince = 0;
@@ -4405,6 +4388,7 @@ public static class TacticalIntegration
             state.QuietSince = proof;
         if (now - state.QuietSince < traits.IdleDelay * ActivityPaceFactor)
         {
+            CountGoalGate(GoalGate.QuietDwell);
             _ambientDwell++;
             state.NextGoal = now + (LowImpact ? 6 : 4);
             return;
@@ -4412,23 +4396,18 @@ public static class TacticalIntegration
 
         if (inGroup)
         {
-            if (squad == null || !squad.RosterValid || squad.Leader == null || (squad.LocalMoverId >= 0
-                && States.TryGetValue(squad.LocalMoverId, out var previous) && previous.TrackingOwnMove && now
-                - previous.LastSeen < 20) || now < squad.NextLocalMove)
+            if (squad == null || !squad.RosterValid || squad.Leader == null || (squad.LocalMoverId >= 0 && States.TryGetValue(squad.LocalMoverId, out var previous) && previous.TrackingOwnMove && now - previous.LastSeen < 20) || now < squad.NextLocalMove)
             {
+                CountGoalGate(GoalGate.GroupWait);
                 _ambientGroupWait++;
                 state.NextGoal = now + 8;
                 return;
             }
 
             var leader = squad.Leader;
-            if (leader == null || leader.IsDead || leader.BotState != EBotState.Active || leader.Memory == null
-                || leader.Memory.GoalEnemy != null || leader.Memory.IsUnderFire || leader.Mover == null
-                || leader.Mover.IsMoving || leader.Mover.HasPathAndNoComplete || leader.BotRequestController == null
-                || leader.BotRequestController.CurRequest != null
-                || leader.BotRequestController.HaveActivatedRequests() || group?.CurrentEnemies == null
-                || group.CurrentEnemies.ActiveEnemies > 0)
+            if (leader == null || leader.IsDead || leader.BotState != EBotState.Active || leader.Memory == null || leader.Memory.GoalEnemy != null || leader.Memory.IsUnderFire || leader.Mover == null || leader.Mover.IsMoving || leader.Mover.HasPathAndNoComplete || leader.BotRequestController == null || leader.BotRequestController.CurRequest != null || leader.BotRequestController.HaveActivatedRequests() || group?.CurrentEnemies == null || group.CurrentEnemies.ActiveEnemies > 0)
             {
+                CountGoalGate(GoalGate.GroupBusy);
                 _groupLocalBlocked++;
                 _groupLocalLeaderBusy++;
                 state.NextGoal = now + 15;
@@ -4438,6 +4417,7 @@ public static class TacticalIntegration
 
             if (squad.LocalMoverId == bot.Id && now < squad.NextLocalMove + 6)
             {
+                CountGoalGate(GoalGate.GroupRotation);
                 _groupLocalRotation++;
                 state.NextGoal = now + 6;
                 return;
@@ -4447,10 +4427,28 @@ public static class TacticalIntegration
         state.NextGoal = now + traits.RestDelay * ActivityPaceFactor;
         ObserveHealth(bot, state, now);
         if (AiTryObjective(bot, state, now, inGroup))
+        {
+            CountGoalGate(GoalGate.ObjectiveInvoked);
             return;
+        }
+
+        if (!HumanGoals)
+        {
+            CountGoalGate(GoalGate.GoalsDisabled);
+            return;
+        }
+
         if (state.AiPendingObjective != NativeObjective.None && AiNativeObjectives && now < state.AiObjectiveUntil)
         {
+            CountGoalGate(GoalGate.ObjectivePending);
             state.NextGoal = now + 12;
+            return;
+        }
+
+        if (!GoalSchedule.RouteReady(now, _nextAmbientGoal, _nextCoverQuery, _lastCombatCover, LowImpact))
+        {
+            CountGoalGate(GoalGate.RouteBudget);
+            state.NextGoal = now + GoalSchedule.RouteRetryDelay(LowImpact);
             return;
         }
 
@@ -4461,7 +4459,7 @@ public static class TacticalIntegration
             2 => 12,
             _ => 10
         };
-        restChance = Math.Min(90, restChance + state.Adaptation * 15);
+        restChance = Math.Min(90, restChance + state.Adaptation * 15 + (HumanPsychology && !_humanFault && state.Human.Initialized ? state.Human.RestBias : 0) + (HumanMemory && state.Human.RecentRouteFailure(now) ? 10 : 0));
         if (!state.HealthKnown || state.Wounded)
         {
             _ambientInjuryRest++;
@@ -4506,7 +4504,7 @@ public static class TacticalIntegration
             2 => 70,
             _ => 82
         };
-        exploreChance = Math.Max(8, exploreChance - state.Adaptation * 15);
+        exploreChance = Math.Clamp(exploreChance - state.Adaptation * 15 - (HumanPsychology && !_humanFault && state.Human.Initialized ? state.Human.ExplorePenalty : 0), 8, 95);
         var purpose = Roll(state, 100) < exploreChance ? MoveKind.Explore : MoveKind.Observe;
         float preferred = purpose == MoveKind.Explore ? traits.PreferredStep : Math.Min(6f, traits.PreferredStep);
         if (state.LocalFailures > 0 || state.Adaptation > 0)
@@ -4530,8 +4528,7 @@ public static class TacticalIntegration
                 bool allied = MutualAlly(bot, squad, now);
                 if (!allied)
                     LeaveAssociation(state);
-                else if (squad.Leader.Memory == null || squad.Leader.Memory.GoalEnemy != null
-                    || squad.Leader.Memory.IsUnderFire)
+                else if (squad.Leader.Memory == null || squad.Leader.Memory.GoalEnemy != null || squad.Leader.Memory.IsUnderFire)
                 {
                     LeaveAssociation(state);
                     return;
@@ -4599,11 +4596,7 @@ public static class TacticalIntegration
         }
         else
         {
-            if (!inGroup && !friendlyTarget.HasValue && _ambientNoDestination != missingBefore && HoldRecovery
-                && StableHold(state, now) && TryNativeDecision(bot, out var held) && held
-                == BotLogicDecision.holdPosition && bot.PatrollingData != null && bot.PatrollingData.Status
-                == global::PatrolStatus.go && bot.PatrollingData.CurPatrolPoint?.TargetPoint?.ActionData == null
-                && !mover.IsImpostorWorks)
+            if (!inGroup && !friendlyTarget.HasValue && _ambientNoDestination != missingBefore && HoldRecovery && StableHold(state, now) && TryNativeDecision(bot, out var held) && held == BotLogicDecision.holdPosition && bot.PatrollingData != null && bot.PatrollingData.Status == global::PatrolStatus.go && bot.PatrollingData.CurPatrolPoint?.TargetPoint?.ActionData == null && !mover.IsImpostorWorks)
             {
                 _holdNoTarget++;
                 ReconsiderHold(bot, state, now);
@@ -4615,6 +4608,7 @@ public static class TacticalIntegration
             {
                 Metrics(state).LocalFailed++;
                 Adapt(state, now);
+                HumanNote(state, HumanEvent.RouteFailed, now);
                 BackOffLocal(state, now);
             }
         }
@@ -4648,14 +4642,10 @@ public static class TacticalIntegration
         state.RejectedUntil = until;
     }
 
-    private static bool RecentlyRejected(BotState state, Vector3 position, double now) => (now < state.RejectedUntil
-        && (position - state.RejectedDestination).sqrMagnitude < 4f) || (now < state.PreviousRejectedUntil && (position
-        - state.PreviousRejectedDestination).sqrMagnitude < 4f);
-    private static bool StartMove(BotOwner bot, BotMover mover, Vector3 origin, Vector3 destination, BotState state,
-        double now, MoveKind kind, bool requireDirect = false, bool resumePatrol = false)
+    private static bool RecentlyRejected(BotState state, Vector3 position, double now) => (now < state.RejectedUntil && (position - state.RejectedDestination).sqrMagnitude < 4f) || (now < state.PreviousRejectedUntil && (position - state.PreviousRejectedDestination).sqrMagnitude < 4f);
+    private static bool StartMove(BotOwner bot, BotMover mover, Vector3 origin, Vector3 destination, BotState state, double now, MoveKind kind, bool requireDirect = false, bool resumePatrol = false)
     {
-        if (kind == MoveKind.Combat || _requestSensorFailed || _routeSensorFailed || !Finite(origin)
-            || !Finite(destination) || (origin - destination).sqrMagnitude < 2.25f)
+        if (kind == MoveKind.Combat || _requestSensorFailed || _routeSensorFailed || !Finite(origin) || !Finite(destination) || (origin - destination).sqrMagnitude < 2.25f)
             return false;
         var controller = bot.BotRequestController;
         if (controller == null)
@@ -4671,9 +4661,7 @@ public static class TacticalIntegration
             return false;
         }
 
-        if (ReadNativeActivity(bot, state) != Activity.Idle || bot.Memory == null || bot.Memory.GoalEnemy != null
-            || bot.Memory.IsUnderFire || bot.Memory.IsHit(10f) || mover.CurrentState != global::EBotMoverState.Default
-            || mover.Blocked || mover.Pause || bot.ShootData == null || bot.ShootData.Shooting)
+        if (ReadNativeActivity(bot, state) != Activity.Idle || bot.Memory == null || bot.Memory.GoalEnemy != null || bot.Memory.IsUnderFire || bot.Memory.IsHit(10f) || mover.CurrentState != global::EBotMoverState.Default || mover.Blocked || mover.Pause || bot.ShootData == null || bot.ShootData.Shooting)
         {
             _requestBusy++;
             return false;
@@ -4697,7 +4685,7 @@ public static class TacticalIntegration
             return false;
         }
 
-        if (Native22 && finalDecision == BotLogicDecision.followerPatrol)
+        if (HumanGoals && (!PeaceDecision(finalDecision) || finalDecision == BotLogicDecision.followerPatrol))
         {
             _deferFollower++;
             _requestBusy++;
@@ -4731,10 +4719,7 @@ public static class TacticalIntegration
             }
 
             var patrolData = bot.PatrollingData;
-            if (!StableHold(state, now) || patrolData == null || patrolData.Status == global::PatrolStatus.pause
-                || patrolData.CurPatrolPoint?.TargetPoint?.ActionData != null || mover.IsImpostorWorks
-                || controller.HaveActivatedRequests() || bot.Medecine == null || bot.Medecine.Using || now
-                < state.NextHoldReview)
+            if (!StableHold(state, now) || patrolData == null || patrolData.Status == global::PatrolStatus.pause || patrolData.CurPatrolPoint?.TargetPoint?.ActionData != null || mover.IsImpostorWorks || controller.HaveActivatedRequests() || bot.Medecine == null || bot.Medecine.Using || now < state.NextHoldReview)
             {
                 _holdSkipped++;
                 _requestBusy++;
@@ -4783,11 +4768,7 @@ public static class TacticalIntegration
                 var patrol = bot.PatrollingData;
                 var point = patrol?.CurPatrolPoint;
                 var control = patrol?.PatrolPathControl;
-                if (!DirectNavigation || point == null || control == null || patrol == null || !patrol.IsActivated
-                    || patrol.Status != global::PatrolStatus.go || point.ActionData != null || point.TargetPoint
-                    == null || point.TargetPoint.ActionData != null || !Finite(point.Position) || (point.Position
-                    - destination).sqrMagnitude > 0.01f || !TryNativeDecision(bot, out var last) || last
-                    != BotLogicDecision.holdPosition)
+                if (!DirectNavigation || point == null || control == null || patrol == null || !patrol.IsActivated || patrol.Status != global::PatrolStatus.go || point.ActionData != null || point.TargetPoint == null || point.TargetPoint.ActionData != null || !Finite(point.Position) || (point.Position - destination).sqrMagnitude > 0.01f || !TryNativeDecision(bot, out var last) || last != BotLogicDecision.holdPosition)
                 {
                     _holdSkipped++;
                     _requestBusy++;
@@ -4850,19 +4831,14 @@ public static class TacticalIntegration
 
         if (!AiQueueFirst || hold)
             state.AiDirectTrialUntil = 0;
-        bool directTrial = AiQueueFirst && DirectNavigation && now < state.AiDirectTrialUntil && !_directSensorFailed
-            && !_routeSensorFailed && now >= state.PreferQueueUntil && (fromCluster || state.PeaceQuietSince > 0);
+        bool directTrial = AiQueueFirst && DirectNavigation && now < state.AiDirectTrialUntil && !_directSensorFailed && !_routeSensorFailed && now >= state.PreferQueueUntil && (fromCluster || state.PeaceQuietSince > 0);
         bool preferQueue = now < state.PreferQueueUntil || (AiQueueFirst && !directTrial) || hold;
         // Direct movement is allowed only after the same stable quiet proof,
         // known decision, and all native activity vetoes. Otherwise keep the
         // legacy queued route. Never issue both methods in one scheduling slot.
-        if (DirectNavigation && !preferQueue && !_directSensorFailed && !_routeSensorFailed && (fromCluster
-            || state.PeaceQuietSince > 0) && TryNativeDecision(bot, out var quietDecision)
-            && QuietDecision(quietDecision))
+        if (DirectNavigation && !preferQueue && !_directSensorFailed && !_routeSensorFailed && (fromCluster || state.PeaceQuietSince > 0) && TryNativeDecision(bot, out var quietDecision) && QuietDecision(quietDecision))
         {
-            if (controller.HaveActivatedRequests() || mover.IsMoving || mover.HasPathAndNoComplete
-                || controller.CurRequest != null || bot.Medecine == null || bot.Medecine.Using || mover.Pause
-                || mover.Blocked || mover.CurrentState != global::EBotMoverState.Default)
+            if (controller.HaveActivatedRequests() || mover.IsMoving || mover.HasPathAndNoComplete || controller.CurRequest != null || bot.Medecine == null || bot.Medecine.Using || mover.Pause || mover.Blocked || mover.CurrentState != global::EBotMoverState.Default)
             {
                 _requestBusy++;
                 return false;
@@ -4883,8 +4859,7 @@ public static class TacticalIntegration
                 // mustHaveWay=true, onlyShortTrie=true, force=false.
                 directTrace = MiBegin(bot, mover, state, origin, destination, now, 0);
                 var status = mover.GoToPoint(destination, true, 0.8f, true, true, true, false);
-                MiResult(directTrace, mover, status == UnityEngine.AI.NavMeshPathStatus.PathComplete ? 1 : status
-                    == UnityEngine.AI.NavMeshPathStatus.PathPartial ? 2 : 3);
+                MiResult(directTrace, mover, status == UnityEngine.AI.NavMeshPathStatus.PathComplete ? 1 : status == UnityEngine.AI.NavMeshPathStatus.PathPartial ? 2 : 3);
                 if (status != UnityEngine.AI.NavMeshPathStatus.PathComplete)
                 {
                     if (status == UnityEngine.AI.NavMeshPathStatus.PathPartial)
@@ -4953,8 +4928,7 @@ public static class TacticalIntegration
         MiRoute? queueTrace = null;
         try
         {
-            if (mover.IsMoving || mover.HasPathAndNoComplete || controller.CurRequest != null
-                || controller.HaveActivatedRequests() || !controller.CanActivateRequest())
+            if (mover.IsMoving || mover.HasPathAndNoComplete || controller.CurRequest != null || controller.HaveActivatedRequests() || !controller.CanActivateRequest())
             {
                 _requestBusy++;
                 if (preferQueue)
@@ -5057,8 +5031,7 @@ public static class TacticalIntegration
         return true;
     }
 
-    private static void BeginMoveTracking(BotState state, Vector3 origin, Vector3 destination, double now,
-        MoveKind kind)
+    private static void BeginMoveTracking(BotState state, Vector3 origin, Vector3 destination, double now, MoveKind kind)
     {
         ClearDormantPath(state);
         state.HoldRoute = state.HoldPatrol = state.HoldChanged = false;
@@ -5067,8 +5040,7 @@ public static class TacticalIntegration
         state.NativeCoverMove = false;
         state.CoverStarted = false;
         state.DirectAmbientMove = state.LocalStarted = state.CoreOwnMove = false;
-        state.OwnCoverMove = state.ImpostorCoverMove = state.ClusterOwnMove = state.PlannedCoverMove =
-            state.PatrolOwnMove = false;
+        state.OwnCoverMove = state.ImpostorCoverMove = state.ClusterOwnMove = state.PlannedCoverMove = state.PatrolOwnMove = false;
         state.FollowGoal = false;
         state.GroupLocal = false;
         state.MovePurpose = kind;
@@ -5090,8 +5062,7 @@ public static class TacticalIntegration
     // Scan a bounded rotating subset of the bot's current route and local
     // spawn-zone patrol ways. Only ordinary unoccupied points without scripted
     // reserve actions are allowed. The game still owns navigation and requests.
-    private static bool TryFindPatrolDestination(BotOwner bot, BotState state, double now, Vector3 origin,
-        float preferred, Vector3? friendlyTarget, Vector3? groupAnchor, out Vector3 destination)
+    private static bool TryFindPatrolDestination(BotOwner bot, BotState state, double now, Vector3 origin, float preferred, Vector3? friendlyTarget, Vector3? groupAnchor, out Vector3 destination)
     {
         destination = default;
         if (_patrolPointSensorFailed)
@@ -5172,8 +5143,7 @@ public static class TacticalIntegration
                     // Scripted parent is still forbidden. Only independently
                     // free actionless subpoints may be used, and never its
                     // exact anchor coordinate.
-                    if (point == null || (Native22 && point.ActionData != null) || _subPointSensorFailed || subBudget
-                        <= 0 || !TimeLeft())
+                    if (point == null || ((HumanGoals || Native22) && point.ActionData != null) || _subPointSensorFailed || subBudget <= 0 || !TimeLeft())
                         continue;
                     if (point.Owner != null && point.Owner.Id != bot.Id)
                         continue;
@@ -5232,13 +5202,10 @@ public static class TacticalIntegration
         }
     }
 
-    private static bool LocalCandidate(BotState state, double now, Vector3 origin, Vector3 pos, float preferred,
-        Vector3? friendlyTarget, Vector3? groupAnchor, out float score)
+    private static bool LocalCandidate(BotState state, double now, Vector3 origin, Vector3 pos, float preferred, Vector3? friendlyTarget, Vector3? groupAnchor, out float score)
     {
         score = float.NegativeInfinity;
-        if (!Finite(pos) || RecentlyRejected(state, pos, now) || (state.HasLastVisit && (pos
-            - state.LastVisit).sqrMagnitude < 9f) || (state.HasPreviousVisit && (pos
-            - state.PreviousVisit).sqrMagnitude < 9f))
+        if (!Finite(pos) || RecentlyRejected(state, pos, now) || (state.HasLastVisit && (pos - state.LastVisit).sqrMagnitude < 9f) || (state.HasPreviousVisit && (pos - state.PreviousVisit).sqrMagnitude < 9f))
         {
             _patrolPointRepeat++;
             return false;
@@ -5261,8 +5228,7 @@ public static class TacticalIntegration
             return false;
         }
 
-        float limit = Native22 && !groupAnchor.HasValue
-            && !friendlyTarget.HasValue ? (LowImpact ? 24f : 32f) : maxDistance;
+        float limit = Native22 && !groupAnchor.HasValue && !friendlyTarget.HasValue ? (LowImpact ? 24f : 32f) : maxDistance;
         if (length > limit)
         {
             _tooFar++;
@@ -5298,12 +5264,10 @@ public static class TacticalIntegration
     // One hop of the authored navigation graph, not a map-wide search.
     // These are coordinates only: never invoke reserve/script actions or
     // change graph nodes. The same native path validation is mandatory.
-    private static bool TryFindCoreDestination(BotOwner bot, BotState state, double now, Vector3 origin,
-        float preferred, Vector3? friendlyTarget, Vector3? groupAnchor, out Vector3 destination)
+    private static bool TryFindCoreDestination(BotOwner bot, BotState state, double now, Vector3 origin, float preferred, Vector3? friendlyTarget, Vector3? groupAnchor, out Vector3 destination)
     {
         destination = default;
-        if (_corePointSensorFailed || _routeSensorFailed || !(state.ClusterEligible || state.PeaceQuietSince > 0)
-            || (!AiQueueFirst && (!DirectNavigation || now < state.PreferQueueUntil || _directSensorFailed)))
+        if (_corePointSensorFailed || _routeSensorFailed || !(state.ClusterEligible || state.PeaceQuietSince > 0) || (!AiQueueFirst && (!DirectNavigation || now < state.PreferQueueUntil || _directSensorFailed)))
             return false;
         long start = Stopwatch.GetTimestamp();
         try
@@ -5366,8 +5330,7 @@ public static class TacticalIntegration
         }
     }
 
-    private static bool TryLocalDestination(BotOwner bot, BotMover mover, BotState state, double now, MoveKind kind,
-        float preferred, Vector3? friendlyTarget, Vector3? groupAnchor)
+    private static bool TryLocalDestination(BotOwner bot, BotMover mover, BotState state, double now, MoveKind kind, float preferred, Vector3? friendlyTarget, Vector3? groupAnchor)
     {
         var origin = bot.Position;
         var covers = bot.Covers;
@@ -5377,15 +5340,13 @@ public static class TacticalIntegration
             return false;
         }
 
-        if ((friendlyTarget.HasValue || groupAnchor.HasValue) && HoldRecovery && TryNativeDecision(bot,
-            out var groupHold) && groupHold == BotLogicDecision.holdPosition)
+        if ((friendlyTarget.HasValue || groupAnchor.HasValue) && HoldRecovery && TryNativeDecision(bot, out var groupHold) && groupHold == BotLogicDecision.holdPosition)
         {
             _patrolChecked++;
             _patrolGroup++;
         }
 
-        if (!friendlyTarget.HasValue && !groupAnchor.HasValue && TryPatrolResumeTarget(bot, state, now, origin,
-            out var resumeTarget))
+        if (!friendlyTarget.HasValue && !groupAnchor.HasValue && TryPatrolResumeTarget(bot, state, now, origin, out var resumeTarget))
         {
             if (!StartMove(bot, mover, origin, resumeTarget, state, now, kind, resumePatrol: true))
             {
@@ -5401,8 +5362,7 @@ public static class TacticalIntegration
         // First prefer genuine authored patrol points for peaceful exploration.
         // Fall back to local core graph, then the native cover pool if no point
         // passed the search. Never perform two movement calls in one slot.
-        if (!_patrolPointSensorFailed && TryFindPatrolDestination(bot, state, now, origin, preferred, friendlyTarget,
-            groupAnchor, out var patrolDestination))
+        if (!_patrolPointSensorFailed && TryFindPatrolDestination(bot, state, now, origin, preferred, friendlyTarget, groupAnchor, out var patrolDestination))
         {
             if (!StartMove(bot, mover, origin, patrolDestination, state, now, kind))
             {
@@ -5415,8 +5375,7 @@ public static class TacticalIntegration
             return true;
         }
 
-        if (TryFindCoreDestination(bot, state, now, origin, preferred, friendlyTarget, groupAnchor,
-            out var coreDestination))
+        if (TryFindCoreDestination(bot, state, now, origin, preferred, friendlyTarget, groupAnchor, out var coreDestination))
         {
             if (!StartMove(bot, mover, origin, coreDestination, state, now, kind, !AiQueueFirst))
             {
@@ -5455,9 +5414,7 @@ public static class TacticalIntegration
             if (point == null || point.IsSpotted || !point.IsFreeById(bot.Id))
                 continue;
             var pos = point.Position;
-            if (!Finite(pos) || (state.HasLastVisit && (pos - state.LastVisit).sqrMagnitude < 9f)
-                || (state.HasPreviousVisit && (pos - state.PreviousVisit).sqrMagnitude < 9f) || RecentlyRejected(state,
-                pos, now))
+            if (!Finite(pos) || (state.HasLastVisit && (pos - state.LastVisit).sqrMagnitude < 9f) || (state.HasPreviousVisit && (pos - state.PreviousVisit).sqrMagnitude < 9f) || RecentlyRejected(state, pos, now))
                 continue;
             var offset = pos - origin;
             if (Math.Abs(offset.y) > 1.8f)
@@ -5502,17 +5459,16 @@ public static class TacticalIntegration
         return true;
     }
 
-    private static bool Finite(Vector3 value) => float.IsFinite(value.x) && float.IsFinite(value.y)
-        && float.IsFinite(value.z);
+    private static bool Finite(Vector3 value) => float.IsFinite(value.x) && float.IsFinite(value.y) && float.IsFinite(value.z);
     private static void OnDisposed()
     {
         if (!_frameSubscribed)
             return;
         if (_reportedBots || _errors > 0)
-            Info($"Raid tactics summary: NPCs inspected: {States.Count}; "
-                + $"defensive requests: {_defensiveOrders}; support requests: {_supportOrders}; "
-                + $"cover attempts: {_coverAttempts}; rejected cover: {_coverRejected}; rejected paths: {_pathRejected}; "
-                + $"accepted paths: {_groupMoves + _soloMoves}; group paths: {_groupMoves}; solo paths: {_soloMoves}; errors: {_errors}");
+            Info($"Raid tactics summary: NPCs inspected: {States.Count}; " + $"defensive requests: {_defensiveOrders}; support requests: {_supportOrders}; " + $"cover attempts: {_coverAttempts}; rejected cover: {_coverRejected}; rejected paths: {_pathRejected}; " + $"accepted paths: {_groupMoves + _soloMoves}; group paths: {_groupMoves}; solo paths: {_soloMoves}; errors: {_errors}");
+        if (_diagnosticsSampled)
+            Info(FormattableString.Invariant($"[Performance221] samples={_frameSamples}; mean fps={(_frameSeconds > 0 ? _frameSamples / _frameSeconds : 0):0.00}; frame p95 ms={Percentile(FrameHistogram, _frameSamples, 0.95, 1):0.0}; frame p99 ms={Percentile(FrameHistogram, _frameSamples, 0.99, 1):0.0}; max frame ms={_frameMaxMs:0.00}; timed ticks={_timedTicks}; mean tick ms={(_timedTicks > 0 ? _totalTickMs / _timedTicks : 0):0.000}; tick p99 ms={Percentile(TickHistogram, _timedTicks, 0.99, 0.1):0.0}; max tick ms={_maxTickMs:0.00}; slow ticks={_slowTicks}; budget yields={_budgetYields}; downshifts={_aiDownshifts}; upshifts={_aiUpshifts}; sweep={_sweepVisits}; priority={_priorityVisits}; priority full={_priorityOverflow}; priority faults={_priorityFaults}; quiet skips={_aiPeaceSkips}; state records={_stateRecords}; peak states={_peakStates}; pruned states={_statesPruned}; pruned groups={_groupsPruned}; npc contact samples={_npcContactSamples}; player contact samples={_playerContactSamples}; unknown contact samples={_unknownContactSamples}; tactics observed={_tacticsObserved}; tactics unconfirmed={_tacticsUnconfirmed}; cover arrivals={_coverReached}; leaders elected={_leadersElected}; leader replacements={_leaderReplacements}"));
+        HumanReport();
         int inspected = States.Count;
         Reset();
         Info($"Raid closed: NPCs inspected: {inspected}; persistent memory disabled=True");
@@ -5550,16 +5506,24 @@ public static class TacticalIntegration
             }
         }
 
+        HumanReset();
         AiReset();
         MiReset();
         SiReset();
         States.Clear();
-        _ambientAttempts = _ambientAccepted = _ambientArrived = _ambientStalled = _ambientInterrupted = _ambientRest =
-            _ambientBusy = _ambientExplore = _ambientObserve = 0;
+        PriorityRoster.Clear();
+        BotGc.Clear();
+        GroupGc.Clear();
+        _nextGc = 0;
+        _sweepVisits = _priorityVisits = _priorityOverflow = _priorityFaults = _statesPruned = _groupsPruned = _stateRecords = _peakStates = 0;
+        _diagnosticsSampled = false;
+        _timedTicks = 0;
+        _npcContactSamples = _playerContactSamples = _unknownContactSamples = 0;
+        _diagnosticPlayerProfile = "";
+        _ambientAttempts = _ambientAccepted = _ambientArrived = _ambientStalled = _ambientInterrupted = _ambientRest = _ambientBusy = _ambientExplore = _ambientObserve = 0;
         _localGoalFailed = false;
         _localNoObservedStart = _localStopped = _localExpired = _localNativeResumed = 0;
-        _localBackoffs = _localLongPauses = _combatNoObservedStart = _combatStopped = _combatExpired =
-            _positionUnavailable = 0;
+        _localBackoffs = _localLongPauses = _combatNoObservedStart = _combatStopped = _combatExpired = _positionUnavailable = 0;
         _activitySensorFailed = false;
         Array.Clear(ActivitySamples, 0, ActivitySamples.Length);
         _ambientBusyPatrol = _ambientBusyLoot = _ambientBusyExtract = _ambientBusyMedicine = _ambientUnknown = 0;
@@ -5571,15 +5535,13 @@ public static class TacticalIntegration
         _nextAmbientGoal = 0;
         _lastCombatCover = double.NegativeInfinity;
         Array.Clear(CoverShortlist, 0, CoverShortlist.Length);
-        _emptyCover = _filteredCover = _unsafeCover = _stalledMoves = _arrivedMoves = _healthDefenses =
-            _pressureDefenses = 0;
+        _emptyCover = _filteredCover = _unsafeCover = _stalledMoves = _arrivedMoves = _healthDefenses = _pressureDefenses = 0;
         _healthSensorFailed = _pressureSensorFailed = false;
         Groups.Clear();
         _leadersElected = _leaderReplacements = _leaderDeaths = _groupChecks = _groupSkipped = 0;
         _alliedOffers = _alliedJoined = _alliedLeft = _alliedSolo = _alliedFollowGoals = _alliedFollowArrived = 0;
         _guardedLeaders = _balancedLeaders = _mobileLeaders = _commandWindows = _leaderMoves = _subordinateMoves = 0;
-        _cachedLootIdle = _nativeDecisionFallback = _nativeBusyMoves = _nativeOverrides = _nativeRouteConfirmed =
-            _dormantPaths = 0;
+        _cachedLootIdle = _nativeDecisionFallback = _nativeBusyMoves = _nativeOverrides = _nativeRouteConfirmed = _dormantPaths = 0;
         _decisionSensorFailed = _groupSensorFailed = _routeSensorFailed = false;
         _nextAllianceSearch = 0;
         _groupProbeCursor = 0;
@@ -5597,32 +5559,20 @@ public static class TacticalIntegration
         _nextCoverWait = 0;
         _coverWaitFailed = false;
         Array.Clear(ArbitrationVetoes, 0, ArbitrationVetoes.Length);
-        _passiveReservations = _holdReservations = _scriptedReservations = _unchangedReservations = _channelSwitches =
-            _queuePreferred = _queueDeferred = _pathLostObservations = _coverWaitSamples = _coverWaitAdded =
-            _coverWaitFull = _coverWaitReady = _coverWaitFaults = 0;
-        _directCalls = _directAccepted = _directPartial = _directInvalid = _directStarted = _directArrived =
-            _directInterrupted = _directStalled = _directFaults = _directDeferred = _localStarted = _localWatchSamples =
-            _localWatchFaults = _subPointSamples = _subPointSelected = _coreQueries = _coreCandidates = _coreSelected =
-            _coreAccepted = _coreArrived = _allyStale = _allyRoster = _allySide = _allyRange = _allyHostile =
-            _allyUnconfirmed = _allyLeaderBusy = 0;
+        _passiveReservations = _holdReservations = _scriptedReservations = _unchangedReservations = _channelSwitches = _queuePreferred = _queueDeferred = _pathLostObservations = _coverWaitSamples = _coverWaitAdded = _coverWaitFull = _coverWaitReady = _coverWaitFaults = 0;
+        _directCalls = _directAccepted = _directPartial = _directInvalid = _directStarted = _directArrived = _directInterrupted = _directStalled = _directFaults = _directDeferred = _localStarted = _localWatchSamples = _localWatchFaults = _subPointSamples = _subPointSelected = _coreQueries = _coreCandidates = _coreSelected = _coreAccepted = _coreArrived = _allyStale = _allyRoster = _allySide = _allyRange = _allyHostile = _allyUnconfirmed = _allyLeaderBusy = 0;
         _planWindows = _planSearches = _planReplaceWindows = _planMissingWindows = _planOwnWindows = _planNoContact = 0;
         _planSamePoint = _planRecentPoint = _planNoCandidate = _planHandoffCalls = _planAssigned = _planReplaced = 0;
-        _planAccepted = _planStarted = _planArrived = _planRefused = _planNativeFallback = _planPendingAdopted =
-            _planPendingLost = 0;
+        _planAccepted = _planStarted = _planArrived = _planRefused = _planNativeFallback = _planPendingAdopted = _planPendingLost = 0;
         _wideSearches = _extendedSearches = _nullCover = _spottedCover = _occupiedCover = _routeRetry = 0;
         _completedLootSamples = _completedLootEligible = _peaceSamples = _peaceEligible = 0;
         _patrolCandidates = _patrolQueries = _patrolQueued = _patrolArrived = _patrolFaults = 0;
         _patrolPointSensorFailed = false;
-        _soloChecks = _soloQuiet = _allyProbes = _allyRejected = _groupLocalLeader = _groupLocalMember =
-            _groupLocalRotation = _groupLocalLeaderBusy = 0;
-        _reservationSamples = _reservationDecision = _reservationPoint = _reservationRequest = _reservationMoving =
-            _reservationMover = _reservationPatrol = _reservationShooting = _reservationStabilizing =
-            _reservationReady = _reservationNoFlag = 0;
+        _soloChecks = _soloQuiet = _allyProbes = _allyRejected = _groupLocalLeader = _groupLocalMember = _groupLocalRotation = _groupLocalLeaderBusy = 0;
+        _reservationSamples = _reservationDecision = _reservationPoint = _reservationRequest = _reservationMoving = _reservationMover = _reservationPatrol = _reservationShooting = _reservationStabilizing = _reservationReady = _reservationNoFlag = 0;
         _ambientIdleWindows = _ambientDwell = _ambientInjuryRest = _ambientPersonalityRest = _ambientGroupWait = 0;
-        _socialBusyProbes = _socialDeferred = _socialPendingCreated = _socialPendingExpired = _socialPendingJoined =
-            _socialBlocked = 0;
-        _patrolNoWay = _patrolPointAction = _patrolPointOwner = _patrolPointRange = _patrolPointRepeat =
-            _patrolPointGroup = _patrolPointSelected = 0;
+        _socialBusyProbes = _socialDeferred = _socialPendingCreated = _socialPendingExpired = _socialPendingJoined = _socialBlocked = 0;
+        _patrolNoWay = _patrolPointAction = _patrolPointOwner = _patrolPointRange = _patrolPointRepeat = _patrolPointGroup = _patrolPointSelected = 0;
         _ownCoverSamples = _ownCoverCalls = _ownCoverAccepted = _ownCoverArrived = 0;
         _impostorSamples = _impostorStable = _impostorCalls = _impostorArrived = _moverStateBusy = 0;
         _clusterFlagSamples = _clusterQuietSamples = _clusterEligibleSamples = _clusterRequests = _clusterArrivals = 0;
@@ -5630,19 +5580,11 @@ public static class TacticalIntegration
         CoverWatches.Clear();
         _watchCursor = 0;
         _nextWatch = 0;
-        _coverDecisionSamples = _coverNativeMoving = _coverIdleWindows = _coverBusy = _coverIntent = _coverCurrent =
-            _coverAssigned = _coverTargetRejected = _coverHandoffRefused = _coverMoveCalls = _coverComplete =
-            _coverPartial = _coverInvalid = _coverNativeInitiated = _coverStarted = _coverReached =
-            _coverMoveExceptions = _coverInterrupted = _watchSamples = _watchLimit = _coverNoRecent =
-            _coverWatchRemoved = _preparedCover = _preparedAdopted = _preparedAbandoned = _preparedExpired = 0;
-        _coverMissingApi = _coverRequestBusy = _coverMedicineBusy = _coverShootingBusy = _coverMoverPaused =
-            _coverMoverBlocked = _coverImpostor = _coverInCover = _coverGroupBusy = 0;
-        _requestCalls = _requestRefused = _requestBusy = _requestQueued = _requestObserved = _requestDisplaced =
-            _requestExceptions = _pathMatchesAlternative = _requestUnavailable = _requestTimeBlocked = 0;
-        _realLootPoint = _realLootDecision = _realLootCluster = _realDeadBody = _cachedLootUncertain =
-            _unknownDecision = _quietPatrol = 0;
-        _groupLocal = _groupLocalArrived = _tacticsObserved = _tacticsUnconfirmed = _groupNoCandidate =
-            _stableQuietWithoutDecision = _rangeDeferred = _groupLocalBlocked = 0;
+        _coverDecisionSamples = _coverNativeMoving = _coverIdleWindows = _coverBusy = _coverIntent = _coverCurrent = _coverAssigned = _coverTargetRejected = _coverHandoffRefused = _coverMoveCalls = _coverComplete = _coverPartial = _coverInvalid = _coverNativeInitiated = _coverStarted = _coverReached = _coverMoveExceptions = _coverInterrupted = _watchSamples = _watchLimit = _coverNoRecent = _coverWatchRemoved = _preparedCover = _preparedAdopted = _preparedAbandoned = _preparedExpired = 0;
+        _coverMissingApi = _coverRequestBusy = _coverMedicineBusy = _coverShootingBusy = _coverMoverPaused = _coverMoverBlocked = _coverImpostor = _coverInCover = _coverGroupBusy = 0;
+        _requestCalls = _requestRefused = _requestBusy = _requestQueued = _requestObserved = _requestDisplaced = _requestExceptions = _pathMatchesAlternative = _requestUnavailable = _requestTimeBlocked = 0;
+        _realLootPoint = _realLootDecision = _realLootCluster = _realDeadBody = _cachedLootUncertain = _unknownDecision = _quietPatrol = 0;
+        _groupLocal = _groupLocalArrived = _tacticsObserved = _tacticsUnconfirmed = _groupNoCandidate = _stableQuietWithoutDecision = _rangeDeferred = _groupLocalBlocked = 0;
         Array.Clear(FrameHistogram, 0, FrameHistogram.Length);
         Array.Clear(TickHistogram, 0, TickHistogram.Length);
         _lastFrame = -1;

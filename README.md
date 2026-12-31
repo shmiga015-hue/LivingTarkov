@@ -1,43 +1,40 @@
-# Living Tarkov 2.2.0 — readability revision
+# Living Tarkov 2.3.3 | Psychophysiology
 
-An MIT-licensed, client-side plugin for **SPT 5.0.1 / EFT 1.3.5.1-48982**, by DenMil. This is the same 2.2.0 gameplay release, with formatted, human-readable source and reproducible-build documentation. There are no gameplay changes in this revision.
+**Different personalities. Different reactions. More dynamic encounters.**
 
-## Build and verify
+Experimental client-side AI enhancement for SPT 5.0.1 / EFT 1.3.5.1-48982. Seven individual archetypes, advisory squad leadership, native movement assistance, and nine fictional emotional state/trait categories. These categories affect additional peaceful preferences (rest, exploration, optional native loot searches, ambient chatter) only. Native decisions remain authoritative. No voice conversation, persistent profile memory, spawned content, game asset modifications or changes to weapon damage, aim, movement speed, or health are provided by this update.
 
-Install the official .NET SDK **10.0.405** and run these commands from the repository root:
+## Installation
+
+Download the player ZIP from the release, close SPT, keep a copy of the previous DLL outside BepInEx/plugins, remove duplicates, and extract into the SPT root. The installed file is `BepInEx/plugins/LivingTarkov/LivingTarkov.dll`. The plugin identifies as `DenMil-LivingTarkov 2.3.3`, GUID `com.livingtarkov.localai`.
+
+F12 opens BepInEx settings; use Balanced initially. Human Behavior / Psychology controls the model's supplementary preferences. Performance / Raid performance summary is off by default. To uninstall, delete the plugin folder; optionally delete its config to reset preferences.
+
+## Reproducible build
+
+Use .NET SDK 10.0.405 (see global.json). Run from `Source/` (the directory containing LivingTarkov.csproj):
 
 ```sh
-dotnet restore LivingTarkov.csproj --locked-mode
-dotnet build LivingTarkov.csproj -c Release --no-restore
+dotnet restore --locked-mode --configfile NuGet.Config
+dotnet build -c Release --no-restore -p:IncludeSourceRevisionInInformationalVersion=false
 ```
 
-The included NuGet.Config maps SPT/BepInEx/IL2CPP packages to the [SP-Tushonka package feed](https://nuget.sp-tushonka.com/v3/index.json) and other packages to NuGet.org. The included `packages.lock.json` pins the exact dependency versions and content hashes. Direct package versions: BepInEx.Unity.IL2CPP 6.0.0-be.106, EscapeFromTushonka.GameLibs 1.3.5.1-48982.8, SPTushonka.Modules 5.0.0.
+Project packages are resolved using packages.lock.json. Output: `bin/Release/net10.0/LivingTarkov.dll`. Only distribute the authored DLL and its license; do not distribute reference assemblies. Dependency: SPTushonka Core and BepInEx IL2CPP shipped with target SPT.
 
-The compiled file is `bin/Release/net10.0/LivingTarkov.dll`. Install only this plugin DLL and its license; do not copy any game or framework DLLs from the build directory.
+The repository and the complete release source ZIP place compilation sources in Source/ and test sources in Tests/. Run this command from the root:
 
-**Verified SHA-256 of the rebuilt DLL:**
-
-```
-da3f4e02eff0a3ff7bde1181c6647a73dc4b1eee3055c6ea6ae6e0550e7df227
+```sh
+dotnet run --project Tests/SchedulerTests.csproj -c Release
 ```
 
-This digest is byte-for-byte identical to the originally submitted 2.2.0 DLL. The review build uses the ordinary .NET SDK compiler with no post-build processing, packing or obfuscation. `AllowUnsafeBlocks` preserves the original compiler setting; there are no `unsafe` keyword occurrences in the hand-written C# source. See [REVIEW.md](REVIEW.md) for proof details. Compiler- and SPT SDK-generated helper types are normal compilation artifacts, not concealed code.
+82 pure automated checks passed, including 262,144 randomized model samples and 10,000 allocation-free pure state observations; these are not tests of Unity or actual FPS. Tested DLL SHA-256: `15f9ac06b4917ff2a06e3cf6e4ce9852064a21a3465b648c8d19de413668606e`.
 
-## Scope and code map
+## Validation and limitations
 
-The plugin supplements existing local game NPC behavior; the game's native AI retains control of movement, targeting, equipment, damage and tasks. No online raid support, no network requests, telemetry, external executable processes, voice system, persistent NPC memory, or file editing outside normal BepInEx config/logging.
+A ~21-minute modded Reserve raid recorded 96.37 FPS, 0.033 ms average mod tick, and no Living Tarkov errors. The logs show state sampling, not unique NPCs or confirmation of every gameplay effect. Habituation did not reach its reporting threshold; additional peaceful route completion and extra loot/exit adoption remain experimental. No universal cross-mod or Fika support is asserted. Fresh SPT testing and exact-file security screening are required before Forge publication.
 
-- `LivingTarkovPlugin.cs`: plugin metadata, configuration binding and one game-world start patch.
-- `Core/TacticalIntegration.cs`: `ProcessWorld` checks the local game-world type; `OnFrame` uses a bounded round-robin budget; `ApplyNativeTactics` makes supplemental NPC decisions; group observation and cover recovery use the game's native APIs; `Reset` releases the raid-local state and removes event handlers.
-- Disabled experimental sections remain visible in their original form, including the movement and spawn inspectors (`Mi*`, `Si*`), local exploration and voluntary alliances. They are not active features in this public release.
+Created by DenMil with AI assistance. MIT license.
 
-## Install and configure
+## Security scan
 
-1. Close the game. Back up any other Living Tarkov preview and remove duplicate plugin copies from BepInEx/plugins.
-2. Extract the player archive into the SPT root. Verify `BepInEx/plugins/LivingTarkov/LivingTarkov.dll` is present.
-3. Launch SPT 5.0.1. Open the BepInEx configuration manager (F12, if installed), select DenMil-LivingTarkov, and adjust the Advanced AI settings. Start with Balanced; choose LowImpact if necessary.
-4. Test separately from other AI overhauls. They may change the same NPC decisions; compatibility is not guaranteed.
-
-To uninstall, close the game and move the LivingTarkov plugin folder out of BepInEx/plugins. The plugin does not migrate or replace profiles. To reset its own configuration, remove the `com.livingtarkov.localai.cfg` file (after backup).
-
-The original release was built with AI assistance. This revision was compiled and verified independently. It has not been run in a fresh Windows/SPT game installation during the formatting review; in-game verification and moderation remain required.
+[Exact release archive on VirusTotal](https://www.virustotal.com/gui/file/10b31a7086dd9e61c40ca7cdcb53adf4a6855955c48619b8ebaf2d116e7e54c8/detection): 0 detections among 50 completed engine checks. Other engines timed out or could not process the archive. This is not a guarantee of safety.

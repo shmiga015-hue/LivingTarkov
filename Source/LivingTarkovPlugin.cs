@@ -8,7 +8,7 @@ using LivingTarkov.Core;
 using SPTushonka.Reflection.Patching;
 
 namespace LivingTarkov;
-[BepInPlugin("com.livingtarkov.localai", "DenMil-LivingTarkov", "2.2.0")]
+[BepInPlugin("com.livingtarkov.localai", "DenMil-LivingTarkov", "2.3.3")]
 [BepInDependency("com.sptushonka.core")]
 public sealed class LivingTarkovPlugin : BasePlugin
 {
@@ -24,8 +24,7 @@ public sealed class RaidStartPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
-        return AccessTools.Method(typeof(GameWorld), nameof(GameWorld.OnGameStarted))
-            ?? throw new MissingMethodException(nameof(GameWorld), nameof(GameWorld.OnGameStarted));
+        return AccessTools.Method(typeof(GameWorld), nameof(GameWorld.OnGameStarted)) ?? throw new MissingMethodException(nameof(GameWorld), nameof(GameWorld.OnGameStarted));
     }
 
     [PatchPostfix]
