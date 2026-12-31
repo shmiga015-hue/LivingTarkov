@@ -1,4 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><Nullable>enable</Nullable></PropertyGroup>
- <ItemGroup><Compile Include="../Source/Core/WorldBudget.cs" Link="WorldBudget.cs"/><Compile Include="../Source/Core/HumanState.cs" Link="HumanState.cs"/><Compile Include="../Source/Core/GoalSchedule.cs" Link="GoalSchedule.cs"/></ItemGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Source/Core/WorldBudget.cs" Link="WorldBudget.cs" />
+    <Compile Include="../Source/Core/HumanState.cs" Link="HumanState.cs" />
+    <Compile Include="../Source/Core/GoalSchedule.cs" Link="GoalSchedule.cs" />
+    <Compile Include="../Source/Core/ProfileRandom.cs" Link="ProfileRandom.cs" />
+    <Compile Include="../Source/Core/HistogramStatistics.cs" Link="HistogramStatistics.cs" />
+  </ItemGroup>
 </Project>

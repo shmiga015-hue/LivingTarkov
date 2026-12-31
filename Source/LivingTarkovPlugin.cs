@@ -8,7 +8,8 @@ using LivingTarkov.Core;
 using SPTushonka.Reflection.Patching;
 
 namespace LivingTarkov;
-[BepInPlugin("com.livingtarkov.localai", "DenMil-LivingTarkov", "2.3.3")]
+
+[BepInPlugin("com.livingtarkov.localai", "DenMil-LivingTarkov", "2.4.0")]
 [BepInDependency("com.sptushonka.core")]
 public sealed class LivingTarkovPlugin : BasePlugin
 {

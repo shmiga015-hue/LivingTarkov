@@ -14,9 +14,17 @@ public static partial class TacticalIntegration
     private static bool HumanSocial => HumanEnabled && (_humanSocial?.Value ?? true);
     private static bool HumanChatter => HumanEnabled && (_humanChatter?.Value ?? true);
 
-    private static bool _humanFault, _chatterFault;
+    private static bool _humanFault;
+    private static bool _chatterFault;
     private static PsychophysiologySummary _psychoSummary;
-    private static int _humanSamples, _humanEvents, _humanUncertain, _humanStressed, _humanGroupChanges, _humanChatterRequests, _humanChatterReplies, _humanChatterMisses;
+    private static int _humanSamples;
+    private static int _humanEvents;
+    private static int _humanUncertain;
+    private static int _humanStressed;
+    private static int _humanGroupChanges;
+    private static int _humanChatterRequests;
+    private static int _humanChatterReplies;
+    private static int _humanChatterMisses;
     private static readonly GoalGateCounts _goalGates = new();
     private static readonly QuietProbeCounts _quietProbe = new();
     private static void CountGoalGate(GoalGate gate)
@@ -159,7 +167,8 @@ public static partial class TacticalIntegration
 
     private static void TryHumanChatter(BotOwner bot, BotState state, GroupState g, double now)
     {
-        if (_chatterFault || _humanReply != null || now < _nextHumanSpeech || now < g.NextHumanSpeech || (HumanSocial && state.Human.Trust <= .18f) || (HumanPsychology && state.Human.Initialized && !state.Human.CanChat))
+        if (_chatterFault || _humanReply != null || now < _nextHumanSpeech || now < g.NextHumanSpeech || (HumanSocial
+            && state.Human.Trust <= .18f) || (HumanPsychology && state.Human.Initialized && !state.Human.CanChat))
             return;
         _nextHumanSpeech = now + (LowImpact ? 45 : 30);
         g.NextHumanSpeech = now + 120;
@@ -171,7 +180,8 @@ public static partial class TacticalIntegration
             var peer = group.GetRandomMember();
             if (peer != null && peer.Id == bot.Id)
                 peer = group.GetRandomMember();
-            if (peer == null || peer.Id == bot.Id || !QuietSpeaker(peer, group.Id) || !Finite(bot.Position) || !Finite(peer.Position) || (bot.Position - peer.Position).sqrMagnitude > 144f)
+            if (peer == null || peer.Id == bot.Id || !QuietSpeaker(peer, group.Id) || !Finite(bot.Position)
+                || !Finite(peer.Position) || (bot.Position - peer.Position).sqrMagnitude > 144f)
                 return;
             if (!SayHuman(bot, QuietLines))
             {
@@ -206,7 +216,8 @@ public static partial class TacticalIntegration
         _humanReply = null;
         try
         {
-            if (!QuietSpeaker(r.A, r.Group) || !QuietSpeaker(r.B, r.Group) || !Finite(r.A.Position) || !Finite(r.B.Position) || (r.A.Position - r.B.Position).sqrMagnitude > 144f)
+            if (!QuietSpeaker(r.A, r.Group) || !QuietSpeaker(r.B, r.Group) || !Finite(r.A.Position) || !Finite(r.B.Position)
+                || (r.A.Position - r.B.Position).sqrMagnitude > 144f)
                 return;
             if (SayHuman(r.B, ReplyLines))
                 _humanChatterReplies++;

@@ -269,4 +269,30 @@ for (int i = 2; i < 10002; i++)
 long allocated = GC.GetAllocatedBytesForCurrentThread() - allocationBefore;
 Check(allocated == 0, $"10000 pure state observations allocate no managed bytes ({allocated})");
 
-Console.WriteLine($"PASS {count} scheduling and human-state tests. Simulated roster, not actual Unity or FPS.");
+// Golden results from the 2.3.3 algorithm, generated independently of the new helper.
+Check(ProfileRandom.Seed("") == 2166136261u, "empty profile deterministic hash");
+Check(ProfileRandom.Seed("abc") == 440920331u, "profile hash golden value");
+Check(ProfileRandom.Temperament("abc") == 3, "temperament preserves raw-hash mapping");
+uint rng = 0;
+Check(ProfileRandom.Next(ref rng, 100) == 69 && rng == 270369u, "zero state first golden RNG sample");
+Check(ProfileRandom.Next(ref rng, 100) == 89 && rng == 67634689u, "second golden RNG sample");
+Check(ProfileRandom.Next(ref rng, 100) == 61 && rng == 2647435461u, "third golden RNG sample");
+uint firstSequence = ProfileRandom.Seed("profile-a");
+uint secondSequence = firstSequence;
+uint independent = ProfileRandom.Seed("profile-b");
+bool sameSequence = true;
+for (int i = 0; i < 8192; i++)
+{
+    int maximum = i % 97 + 1;
+    int value = ProfileRandom.Next(ref firstSequence, maximum);
+    ProfileRandom.Next(ref independent, maximum);
+    sameSequence &= value == ProfileRandom.Next(ref secondSequence, maximum) && firstSequence == secondSequence && value >= 0 && value < maximum;
+}
+Check(sameSequence, "8192 independent seeded steps preserve sequence and bounds");
+Check(ProfileRandom.PersonaIndex("profile-a", 7) == 6, "stable per-profile persona mapping");
+Check(HistogramStatistics.Percentile(new[] { 0, 0, 0 }, 0, .95, 1) == 0, "empty histogram percentile");
+Check(HistogramStatistics.Percentile(new[] { 0, 2, 3, 5 }, 10, .50, 1) == 2, "histogram median boundary");
+Check(HistogramStatistics.Percentile(new[] { 0, 2, 3, 5 }, 10, .95, 1) == 3, "upper percentile boundary");
+Check(Math.Abs(HistogramStatistics.Percentile(new[] { 0, 2, 3, 5 }, 10, .95, .1) - .3) < 1e-12, "histogram tick-bin unit conversion");
+Check(HistogramStatistics.Percentile(new[] { 0, 1, 0 }, 4, .99, 1) == 2, "incomplete histogram keeps existing fallback");
+Console.WriteLine($"PASS {count} scheduling, human-state and pure utility tests. Simulated roster, not actual Unity or FPS.");

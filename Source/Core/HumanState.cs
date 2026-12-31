@@ -20,15 +20,34 @@ internal enum HumanEvent
 
 internal struct HumanState
 {
-    public float Stress, Fatigue, Confidence, Trust, BaselineConfidence, Sensitivity;
-    public float Adrenaline, Fear, PainShock, Morale, Curiosity, Habituation;
-    public float BaselineCuriosity, Recovery, BaselineMorale;
+    public float Stress;
+    public float Fatigue;
+    public float Confidence;
+    public float Trust;
+    public float BaselineConfidence;
+    public float Sensitivity;
+    public float Adrenaline;
+    public float Fear;
+    public float PainShock;
+    public float Morale;
+    public float Curiosity;
+    public float Habituation;
+    public float BaselineCuriosity;
+    public float Recovery;
+    public float BaselineMorale;
     public bool Panic;
-    public double LastSample, LastEventAt;
+    public double LastSample;
+    public double LastEventAt;
     public HumanEvent LastEvent;
-    public int Leader, Group, GroupSize;
-    public bool Initialized, WasConcerned, WasUncertain, WasWounded;
-    public int Samples, Events;
+    public int Leader;
+    public int Group;
+    public int GroupSize;
+    public bool Initialized;
+    public bool WasConcerned;
+    public bool WasUncertain;
+    public bool WasWounded;
+    public int Samples;
+    public int Events;
 
     public static float Clamp(float x) => Math.Clamp(x, 0f, 1f);
 
@@ -223,10 +242,23 @@ internal struct HumanState
 // Counters are samples, not unique NPCs or verified observed animations.
 internal struct PsychophysiologySummary
 {
-    public int Samples, AdrenalineHigh, FearHigh, PanicSamples, PanicStarts, PanicEnds;
-    public int StressHigh, FatigueHigh, ShockHigh, LowMorale, HighCuriosity, Habituated;
+    public int Samples;
+    public int AdrenalineHigh;
+    public int FearHigh;
+    public int PanicSamples;
+    public int PanicStarts;
+    public int PanicEnds;
+    public int StressHigh;
+    public int FatigueHigh;
+    public int ShockHigh;
+    public int LowMorale;
+    public int HighCuriosity;
+    public int Habituated;
     public int UnknownHealth;
-    public float MinSensitivity, MaxSensitivity, MinCuriosityTrait, MaxCuriosityTrait;
+    public float MinSensitivity;
+    public float MaxSensitivity;
+    public float MinCuriosityTrait;
+    public float MaxCuriosityTrait;
 
     public void Add(in HumanState state, bool wasPanicked, bool healthKnown)
     {
