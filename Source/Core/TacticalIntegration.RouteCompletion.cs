@@ -68,6 +68,7 @@ public static partial class TacticalIntegration
         if (!Finite(position))
         {
             _positionUnavailable++;
+            EndPoiApproach(state);
             state.TrackingOwnMove = false;
             if (combat)
             {
@@ -263,6 +264,7 @@ public static partial class TacticalIntegration
                 if (state.CoreOwnMove)
                     _coreArrived++;
                 _ambientArrived++;
+                RecordPoiApproachArrival(state, now);
                 metrics.LocalArrived++;
                 state.LocalFailures = 0;
                 state.LocalRetryAfter = 0;
@@ -338,6 +340,7 @@ public static partial class TacticalIntegration
         else
         {
             _ambientStalled++;
+            EndPoiApproach(state, stalled: true);
             metrics.LocalFailed++;
             HumanNote(state, HumanEvent.RouteFailed, now);
             if (state.DirectAmbientMove)

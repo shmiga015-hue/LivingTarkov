@@ -45,7 +45,7 @@ public static partial class TacticalIntegration
 
             // Target disappearance alone is not proof of failure. Observe our
             // last destination first, and let the native route finish or expire.
-            if (state.TrackingOwnMove)
+            if (state.TrackingOwnMove || SoundAware(state, now))
                 return;
             if (IdleGoals && !_localGoalFailed)
             {

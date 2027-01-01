@@ -167,6 +167,10 @@ public static partial class TacticalIntegration
             }
 
             AiObserveObjective(bot, state, now);
+            // ReadNativeActivity records its quiet proof using a fresh
+            // monotonic clock. The earlier world-sweep time can precede
+            // that proof by microseconds; assess the proof AFTER sampling.
+            ObserveJourneyOpportunity(bot, state, activity, Now);
         }
         catch (Exception ex)
         {

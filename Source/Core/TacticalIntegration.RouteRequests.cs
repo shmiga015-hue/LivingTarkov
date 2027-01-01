@@ -43,7 +43,7 @@ public static partial class TacticalIntegration
     }
 
     private static bool RecentlyRejected(BotState state, Vector3 position, double now) => (now < state.RejectedUntil && (position - state.RejectedDestination).sqrMagnitude < 4f) || (now < state.PreviousRejectedUntil && (position - state.PreviousRejectedDestination).sqrMagnitude < 4f);
-    private static bool StartMove(BotOwner bot, BotMover mover, Vector3 origin, Vector3 destination, BotState state, double now, MoveKind kind, bool requireDirect = false, bool resumePatrol = false)
+    private static bool StartMove(BotOwner bot, BotMover mover, Vector3 origin, Vector3 destination, BotState state, double now, MoveKind kind, bool requireDirect = false, bool resumePatrol = false, bool poiJourney = false)
     {
         if (kind == MoveKind.Combat || _requestSensorFailed || _routeSensorFailed || !Finite(origin) || !Finite(destination)
             || (origin - destination).sqrMagnitude < 2.25f)
@@ -88,14 +88,14 @@ public static partial class TacticalIntegration
             return false;
         }
 
-        if (HumanGoals && (!PeaceDecision(finalDecision) || finalDecision == BotLogicDecision.followerPatrol))
+        if (HumanGoals && ((!PeaceDecision(finalDecision) && !(poiJourney && finalDecision == BotLogicDecision.holdPosition)) || finalDecision == BotLogicDecision.followerPatrol))
         {
             _deferFollower++;
             _requestBusy++;
             return false;
         }
 
-        bool hold = HoldRecovery && finalDecision == BotLogicDecision.holdPosition;
+        bool hold = (HoldRecovery || poiJourney) && finalDecision == BotLogicDecision.holdPosition;
         if (resumePatrol && !hold)
         {
             _requestBusy++;
@@ -446,6 +446,7 @@ public static partial class TacticalIntegration
 
     private static void BeginMoveTracking(BotState state, Vector3 origin, Vector3 destination, double now, MoveKind kind)
     {
+        EndPoiApproach(state);
         ClearDormantPath(state);
         state.HoldRoute = state.HoldPatrol = state.HoldChanged = false;
         state.TrackingOwnMove = true;

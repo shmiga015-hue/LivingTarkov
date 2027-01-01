@@ -5,7 +5,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Source/Core/ReleaseFeatures.cs" Link="ReleaseFeatures.cs" />
+    <Compile Include="../Source/Core/GameSoundPolicy.cs" Link="GameSoundPolicy.cs" />
+    <Compile Include="../Source/Core/AssignedPoiIndex.cs" Link="AssignedPoiIndex.cs" />
+    <Compile Include="../Source/Core/SearchEvidence.cs" Link="SearchEvidence.cs" />
     <Compile Include="../Source/Core/WorldBudget.cs" Link="WorldBudget.cs" />
+    <Compile Include="../Source/Core/JourneyPolicy.cs" Link="JourneyPolicy.cs" />
     <Compile Include="../Source/Core/HumanState.cs" Link="HumanState.cs" />
     <Compile Include="../Source/Core/GoalSchedule.cs" Link="GoalSchedule.cs" />
     <Compile Include="../Source/Core/ProfileRandom.cs" Link="ProfileRandom.cs" />

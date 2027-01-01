@@ -65,9 +65,13 @@ public static partial class TacticalIntegration
             return;
         if (Adaptive)
         {
+            ObservePopulation(bot, state, now);
+            SampleJourney(bot, state, now);
             bool pending = state.TrackingOwnMove || state.PreparedCover || state.TacticPending || state.AiPendingObjective != NativeObjective.None;
             var contact = memory.GoalEnemy;
-            bool high = WorldBudget.IsPriority(contact != null, memory.IsUnderFire, pending);
+            CheckGameSound(bot, state, now);
+            bool soundPriority = ConsumeSoundPriority(state, now);
+            bool high = WorldBudget.IsPriority(contact != null, memory.IsUnderFire, pending) || soundPriority;
             if (PerformanceDiagnostics && contact != null)
             {
                 if (string.IsNullOrEmpty(_diagnosticPlayerProfile))
@@ -184,6 +188,7 @@ public static partial class TacticalIntegration
             bool pending = (state.TrackingOwnMove && now < state.MoveExpires + 15) || (state.PreparedCover && now < state.PreparedUntil + 15) || (state.TacticPending && now < state.TacticObserveUntil + 15);
             if (now - state.LastSeen > ttl && !pending)
             {
+                ForgetNativeSearchOwner(state);
                 States.Remove(id);
                 _statesPruned++;
                 continue;
@@ -320,6 +325,8 @@ public static partial class TacticalIntegration
                 MiTick(now, tickStart, lowImpact);
             if (!_disabled)
                 SiTick(now, tickStart, lowImpact);
+            if (!_disabled && Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds < (lowImpact ? 0.5 : 1.0))
+                TickPopulation(now);
             if (!_reportedBots && !_reportedNoBots && now - _started > 20)
             {
                 _reportedNoBots = true;
@@ -354,6 +361,8 @@ public static partial class TacticalIntegration
         if (_diagnosticsSampled)
             Info(FormattableString.Invariant($"[Performance221] samples={_frameSamples}; mean fps={(_frameSeconds > 0 ? _frameSamples / _frameSeconds : 0):0.00}; frame p95 ms={Percentile(FrameHistogram, _frameSamples, 0.95, 1):0.0}; frame p99 ms={Percentile(FrameHistogram, _frameSamples, 0.99, 1):0.0}; max frame ms={_frameMaxMs:0.00}; timed ticks={_timedTicks}; mean tick ms={(_timedTicks > 0 ? _totalTickMs / _timedTicks : 0):0.000}; tick p99 ms={Percentile(TickHistogram, _timedTicks, 0.99, 0.1):0.0}; max tick ms={_maxTickMs:0.00}; slow ticks={_slowTicks}; budget yields={_budgetYields}; downshifts={_aiDownshifts}; upshifts={_aiUpshifts}; sweep={_sweepVisits}; priority={_priorityVisits}; priority full={_priorityOverflow}; priority faults={_priorityFaults}; quiet skips={_aiPeaceSkips}; state records={_stateRecords}; peak states={_peakStates}; pruned states={_statesPruned}; pruned groups={_groupsPruned}; npc contact samples={_npcContactSamples}; player contact samples={_playerContactSamples}; unknown contact samples={_unknownContactSamples}; tactics observed={_tacticsObserved}; tactics unconfirmed={_tacticsUnconfirmed}; cover arrivals={_coverReached}; leaders elected={_leadersElected}; leader replacements={_leaderReplacements}"));
         HumanReport();
+        ReportGameSound();
+        if (ReleaseFeatures.ExperimentalJourneys) ReportJourneys();
         int inspected = States.Count;
         Reset();
         Info($"Raid closed: NPCs inspected: {inspected}; persistent memory disabled=True");
@@ -391,7 +400,9 @@ public static partial class TacticalIntegration
             }
         }
 
+        ResetJourneys();
         HumanReset();
+        ResetGameSound();
         AiReset();
         MiReset();
         SiReset();

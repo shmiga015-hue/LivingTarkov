@@ -305,7 +305,7 @@ public static partial class TacticalIntegration
     private static ConfigEntry<ProcessingBudget>? _processingBudget;
     private static ConfigEntry<int>? _targetFps;
     private static ConfigEntry<bool>? _performanceDiagnostics, _priorityScheduling;
-    private static bool PerformanceDiagnostics => _performanceDiagnostics?.Value ?? false;
+    private static bool PerformanceDiagnostics => IntegratedJourneyTest || (_performanceDiagnostics?.Value ?? false);
     private static bool PriorityScheduling => _priorityScheduling?.Value ?? true;
 
     private static readonly BoundedRoster<(BotOwner Bot, BotState State)> PriorityRoster = new(64);
@@ -446,7 +446,7 @@ public static partial class TacticalIntegration
     private static bool AiFair => _aiFairEnabled?.Value ?? true;
     private static bool AiGovernor => _aiBudgetEnabled?.Value ?? true;
     private static bool AiQueueFirst => HumanGoals;
-    private static bool AiNativeObjectives => HumanObjectives;
+    private static bool AiNativeObjectives => ReleaseFeatures.SupplementalObjectives && HumanObjectives;
     private static readonly PersonaPolicy[] AiPolicies =
     {
         new(1.15f, 1.10f, 1.15f, 0.85f, 45, 38, 70, 2, 30), // Rookie
@@ -577,7 +577,7 @@ public static partial class TacticalIntegration
         _log = logger;
         Info("Local raid AI active.");
         Info("Persistent NPC memory disabled; raid-local tactical state only.");
-        Info("[AutonomousAI] Living Tarkov 2.4.0 (fictional local mood and peaceful goals).");
+        Info("[AutonomousAI] Living Tarkov 2.5.0 (native audio and individual attention).");
     }
 
     public static void ProcessWorld(object world)
@@ -606,6 +606,7 @@ public static partial class TacticalIntegration
             }
 
             _world = game;
+            BeginJourneys();
             _started = Now;
             GameWorld.OnDispose += DisposeHandler;
             _disposeSubscribed = true;

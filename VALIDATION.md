@@ -1,10 +1,17 @@
-# Runtime validation — 2.4.0 preview
+# Validation — Living Tarkov 2.5.0 release candidate
 
-| Test | Configuration | Mean FPS (engine log) | Mean mod tick | Peak NPC states | Mod errors |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Reserve | Existing modded install | 80.60 | 0.047 ms | 29 | 0 |
-| Interchange | Existing install, all other client/server mods removed | 87.27 | 0.054 ms | 34 | 0 |
+## Preview 17 evidence (not final DLL)
 
-Client version: SPT 5.0.1 / EFT 1.3.5.1-48982. In the isolated test, the server startup log explicitly stated `ModLoader: loading: 0 server mods...`; the client loaded Configuration Manager, SPTushonka Core, Custom, Debugging, SinglePlayer, and Living Tarkov 2.4.0 only. The server recorded no errors in that launch. The client logged one Unity item lookup error and no Living Tarkov errors. The peak and mean do not measure actual CPU usage or prove a speedup over another version. The frame time p95/p99 was 15/16 ms. The isolated raid's supplemental state diagnostics contained 2,365 observations; habituation did not cross its logged threshold, and additional peaceful exploration, loot or exit adoption was not observed.
+SPT 5.0.1, Customs, existing modded client, report timestamp 2027-01-01 06:31:53 UTC. CRC, three file hashes and reported installed DLL hash verified. Mean 74.23 FPS, mean mod tick 0.123 ms, p99 tick 0.6 ms, peak 33 states. No Living Tarkov errors and no server errors in the report interval; one Unity item-node lookup error not attributable to this mod. No controlled FPS comparison.
 
-The tutorial was a smoke test only, not an ordinary-raid comparison. No fresh SPT installation test was performed. These results belong to the preview executable, SHA-256 `ca5f3199fc243e482c39949108388205e94e2647bd7315c0f14d200b78b49036`. The final candidate corrects only a stale startup log string; the final executable has not been rerun in the game. A new exact-package security scan is required before distribution. No private raw logs, player saves or account data are included.
+56 medical and 17 reload playback events observed; four native non-shot hearing correlations produced four attention events, all brief, all four priority offers processed; 12 individual peer selections. The engine does not have medical/reload-specific AI hearing types, so exact semantic hearing and separate responses for both categories are not proven. There were no supplemental hearing queries. Native game loot observations: 33 arrivals, 123 correlated gains, 22 rewarding locations. No supplementary route or verified exit/replacement. None of those latter mechanics is advertised as a 2.5.0 enhancement.
+
+## Final scope and checks
+
+The candidate disables experimental independent routes, supplementary loot and departure searches, replacement waves and the unobserved auxiliary hearing query by release gate, even with old preview configs. Native SPT behavior and established personality/group scheduling continue. Diagnostics are opt-in, and audio attention defaults on under a public configuration key. Wave/exit diagnostic patches are not installed. No added dependency or network operation.
+
+257 pure checks including five release-scope assertions; 25 test-manager checks on a simulated SPT folder. Clean locked build, whitespace verification, and independent byte-identical DLL rebuild. The pure checks are not a Unity integration or performance test.
+
+**Exact archive VirusTotal:** [0/67 completed detectors flagged it](https://www.virustotal.com/gui/file/d574e9220ee8f713c2625c61424fd61a60e551148219e481bd9298c878297144/detection); six did not support the file type and one failed. SHA-256 verified; not a guarantee of absolute safety.
+
+**Pending for Forge release:** actual raid with this exact candidate DLL on SPT 5.0.1. Preview 17 evidence alone does not establish final candidate runtime behavior. The moderator clarified that testing with other mods is permitted if they cannot introduce hidden dependencies or conflicts. Check declared SPT core dependency and explicitly document the environment. No claim of fresh installation unless performed.

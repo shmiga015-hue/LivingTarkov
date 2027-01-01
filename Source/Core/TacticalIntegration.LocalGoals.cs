@@ -25,6 +25,7 @@ public static partial class TacticalIntegration
                 _directInterrupted++;
         }
 
+        EndPoiApproach(state);
         state.TrackingOwnMove = false;
         state.MovePurpose = MoveKind.None;
         state.FollowGoal = false;

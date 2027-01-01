@@ -1,31 +1,28 @@
-# Living Tarkov 2.4.0 — Foundations
+# Living Tarkov 2.5.0 — Individual Attention
 
-**Different personalities. Different reactions. A cleaner foundation.**
+**Different personalities. Different reactions. A living raid.**
 
-Living Tarkov is a local, client-side NPC behavior enhancement for **SPT 5.0.1** (EFT **1.3.5.1-48982**, Windows, BepInEx IL2CPP). Version 2.4.0 reorganizes the 2.3.3 codebase for human review and maintenance while preserving its gameplay logic.
+A client-side NPC behavior update for SPT **5.0.1** / EFT 1.3.5.1-48982 (Windows, BepInEx IL2CPP).
 
-## What is new in 2.4.0
+## What's new
 
-- The original 5,622-line game integration file is separated into 20 focused partial-class files with documented responsibilities. This is a source-organization refactor, not a fully decoupled rewrite of the game adapter.
-- Deterministic identity-based variation and histogram percentile calculations are independent, pure, unit-tested helpers.
-- Shared fields are individually declared, their surviving initialization order is preserved, and 29 write-only counters are removed.
-- Configuration keys, defaults, native API calls, time budgets and game-facing entry points are retained. The final package corrects the inherited startup banner; historical diagnostic labels are kept for log compatibility.
-- Source formatting and project conventions are checked with `.editorconfig` and `dotnet format whitespace --folder`.
-
-## Behavior and limitations
-
-The existing experimental fictional NPC states (adrenaline, fear/panic, stress, fatigue, injury-shock proxy, morale, curiosity, habituation and temperament) are retained. They affect supplementary peaceful preferences, not aim, damage, health or movement speed. State is bounded, raid-local and held in memory. Native game behavior remains authoritative. No new gameplay capability is introduced. Automatic additional exploration, loot and exit adoption remain experimental and were not observed in the isolated runtime test. Voice conversation and persistent memory are not included.
+- Game sound attention: recognized medical and reload playback can briefly influence a nearby NPC's individual attention when correlated with the game's own successful hearing event. This is a conservative correlation, not an independent hearing system or a guarantee of reaction to every sound.
+- More individual group conversations: choose a known nearby eligible group member and vary native reply timing based on individual state. Existing native speech and group constraints still apply.
+- Responsive processing: reuse bounded activity-priority scheduling for a brief personal attention response, without changing damage, aiming accuracy, movement speed, spawn caps or native hearing permissions.
+- Stability: prior experimental independent POI routes, supplementary loot/exit searches, replacement waves and additional hearing queries are disabled for this milestone. SPT controls its own loot, movement, exits and spawning. The next development milestone is 2.6.0.
 
 ## Installation
 
-1. Close SPT. Back up your existing `LivingTarkov.dll` outside `BepInEx/plugins` and ensure there is no duplicate copy in that folder.
-2. Extract the player ZIP into the SPT root. Correct path: `BepInEx/plugins/LivingTarkov/LivingTarkov.dll`.
-3. Launch SPT and check F12 → `DenMil-LivingTarkov` version 2.4.0. Start with Balanced mode. Optional performance diagnostics remain off by default.
-4. For rollback, close SPT and restore the backed-up DLL. Do not mix multiple plugin versions.
+1. Close the game, launcher and server. Back up the previous LivingTarkov.dll outside BepInEx/plugins. Remove any duplicate plugin copies.
+2. Extract `DenMil-LivingTarkov-2.5.0.zip` into the SPT root. Correct path: `BepInEx/plugins/LivingTarkov/LivingTarkov.dll`.
+3. In F12, keep Adaptive NPC behavior enabled and use Balanced processing. NPC sounds → Native action audio attention defaults to ON, restart required for changes. No microphone, voice service, new server mod or external network service.
+4. To uninstall, close SPT and remove this plugin folder, or restore your previous backed-up DLL. Do not remove profiles or reinstall the game.
 
-## Build and tests
+Compatibility: SPT 5.0.1 with the standard SPT core. Third-party AI/voice/perception/spawn mod combinations are not guaranteed. Fika compatibility is unverified. No game files or proprietary third-party code distributed. Diagnostics are opt-in, aggregate once at raid close.
 
-.NET SDK **10.0.405**, locked NuGet dependencies. From the repository root:
+## Build and verification
+
+Pinned .NET SDK 10.0.405, target net10.0. From this repository's root:
 
 ```sh
 cd Source
@@ -36,10 +33,4 @@ dotnet run --project Tests/SchedulerTests.csproj -c Release
 dotnet format whitespace --folder --include Source/Core Source/LivingTarkovPlugin.cs Tests/Program.cs --exclude Source/obj Source/bin Tests/obj Tests/bin --verify-no-changes
 ```
 
-The DLL is at `Source/bin/Release/net10.0/LivingTarkov.dll`. The player package includes only the authored plugin DLL, MIT license, and documentation; dependencies are not redistributed. The base SPT installation provides BepInEx IL2CPP and SPTushonka Core. No extra server plugin or external AI service is required. Compatibility with other AI overhauls and Fika is not guaranteed.
-
-## Validation
-
-The preview was tested on SPT 5.0.1 in two normal raids. In the isolated Interchange raid, server startup reported zero server mods and only stock client plugins plus Living Tarkov were loaded. The game log recorded 87.27 average FPS, a mean mod tick of 0.054 ms, 35 NPC state records (34 peak), 2,365 fictional-state observations and no Living Tarkov errors. The server reported no errors; a pre-existing Unity item lookup error was recorded separately. A modded Reserve raid recorded 80.60 average FPS and no Living Tarkov errors. These runs differ in map and NPC load; they do not establish an FPS improvement. The isolated test was performed on an existing SPT installation with other mods temporarily removed, not a fresh installation. The tested preview and final executable differ only by a corrected informational startup string; the final binary itself was not rerun in-game. See [source review](Source/REVIEW.md) for precise evidence and [architecture notes](ARCHITECTURE.md) for maintainership.
-
-Created by DenMil with AI assistance. MIT license.
+See VALIDATION.md for evidence and pending checks. Source contains readable inactive development methods; ReleaseFeatures.cs permanently gates them off in 2.5.0. No preview setting can turn them on. Created by DenMil with AI assistance. MIT license.

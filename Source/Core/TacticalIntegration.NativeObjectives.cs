@@ -17,9 +17,9 @@ public static partial class TacticalIntegration
     // Only public APIs from the supplied Assembly-CSharp.dll are used.
     // These are native TARGET SEARCH calls, not forced pickup or extraction.
     // Native extraction eligibility stays with WannaLeave(); never change
-    // timers, inventory, spawn, cache fields or the NPC's position.
-    // Default OFF until the first opt-in integration test passes.
-    private static bool AiTryObjective(BotOwner bot, BotState state, double now, bool inGroup)
+    // timers, inventory, cache fields or the NPC's position here.
+    // Baseline native suggestions are retained; 2.5 POI preferences are opt-in.
+    private static bool AiTryObjective(BotOwner bot, BotState state, double now, bool inGroup, bool exitOnly = false)
     {
         if (state.AiPendingObjective != NativeObjective.None && (!AiNativeObjectives || now >= state.AiObjectiveUntil))
         {
@@ -52,7 +52,9 @@ public static partial class TacticalIntegration
                 || mover.Blocked || mover.CurrentState != global::EBotMoverState.Default || request.CurRequest != null
                 || request.HaveActivatedRequests() || bot.ShootData == null || bot.ShootData.Shooting || bot.Medecine == null
                 || bot.Medecine.Using || patrol.CurPatrolPoint?.TargetPoint?.ActionData != null || loot.IsAtLootPoint
-                || loot.CachedLootPoint != null || loot.TargetLootCluster != null || loot.ClusterLootingNow()
+                || loot.CachedLootPoint != null
+                || ((loot.ClusterLootingNow() || loot.TargetLootCluster != null) &&
+                    (!JourneysEnabled || !HasCompletedReservation(bot, loot, state, now)))
                 || exits.CachedExfiltrationPoint != null || (bot.DeadBodyWork != null && bot.DeadBodyWork.ShallUse))
             {
                 CountGoalGate(GoalGate.ObjectiveNativeBusy);
@@ -67,8 +69,9 @@ public static partial class TacticalIntegration
             // Do not assume LeaveTime uses Unity time or elapsed raid time.
             // Ask the native extraction policy, only for ordinary PMCs.
             bool wantsExit = state.RoleIndex != 0 && bot.Exfiltration != null && bot.Exfiltration.WannaLeave();
-            if (wantsExit)
+            if (wantsExit && (!JourneysEnabled || SuggestJourneyExit(bot, state, now, true)))
             {
+                if (JourneysEnabled) _journeyExitRequests++;
                 invoked = true;
                 _aiExitSearch++;
                 exits.UpdateFindNextExfiltrationPoint();
@@ -78,14 +81,19 @@ public static partial class TacticalIntegration
                     state.AiPendingObjective = NativeObjective.Extract;
                 }
             }
-            else if (!state.Wounded && Roll(state, 100) < Math.Max(5, (AiPersona ? Policy(state).LootChance : 40) - (HumanPsychology && !_humanFault && state.Human.Initialized ? state.Human.LootPenalty : 0)))
+            else if (!exitOnly && !wantsExit && (!JourneysEnabled || LegacyLootPreferenceEnabled) && !state.Wounded && Roll(state, 100) < Math.Max(5, (AiPersona ? Policy(state).LootChance : 40) - (HumanPsychology && !_humanFault && state.Human.Initialized ? state.Human.LootPenalty : 0)))
             {
                 invoked = true;
                 _aiLootSearch++;
                 // The verified overload parameters are maxFarSDist and
                 // voxelsRadius. Use conservative inputs, not map-wide scans.
-                loot.UpdateFindNextLootPoint(144f, 1);
-                if (loot.CachedLootPoint != null || loot.TargetLootCluster != null)
+                if (!JourneysEnabled) loot.UpdateFindNextLootPoint(144f, 1);
+                else if (!TryPoiSearch(bot, state, loot))
+                {
+                    invoked = false;
+                    _aiLootSearch--;
+                }
+                if (invoked && (loot.CachedLootPoint != null || (loot.TargetLootCluster != null && (!JourneysEnabled || !loot.TargetLootCluster.Looted))))
                 {
                     _aiLootCached++;
                     state.AiPendingObjective = NativeObjective.Loot;

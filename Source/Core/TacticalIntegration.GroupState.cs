@@ -140,6 +140,7 @@ public static partial class TacticalIntegration
                 else
                     _mobileLeaders++;
                 g.NextMove = now + 3;
+                g.NextJourneyPreference = now + 3;
                 g.SupportUntil = 0;
                 g.MovingBot = -1;
                 g.EnemyId = "";

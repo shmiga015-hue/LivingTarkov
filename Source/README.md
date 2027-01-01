@@ -1,12 +1,7 @@
-# Living Tarkov 2.4.0 — Foundations
+# Living Tarkov 2.5.0 — Individual Attention
 
-Compilation sources for Living Tarkov 2.4.0 on SPT 5.0.1. See the [root README](../README.md) for installation, build and test commands, and [architecture notes](../ARCHITECTURE.md) for module responsibilities. No new gameplay features are claimed. Preserve the existing configuration and default behavior.
+Read the root README.md and VALIDATION.md. Build with locked dependencies and the pinned SDK.
 
-Build with the pinned SDK and dependencies:
+`dotnet restore --locked-mode --configfile NuGet.Config`, then `dotnet build -c Release --no-restore -p:IncludeSourceRevisionInInformationalVersion=false`.
 
-```sh
-dotnet restore --locked-mode --configfile NuGet.Config
-dotnet build -c Release --no-restore -p:IncludeSourceRevisionInInformationalVersion=false
-```
-
-Output: `bin/Release/net10.0/LivingTarkov.dll`. MIT license; only distribute this authored DLL with the required documentation and license, not third-party reference assemblies.
+Output: `bin/Release/net10.0/LivingTarkov.dll`. The 2.5.0 milestone enables native sound attention by default and hard-disables unverified independent routes, supplementary exit/loot requests and replacement spawning. No third-party game binaries included.

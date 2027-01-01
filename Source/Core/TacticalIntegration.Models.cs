@@ -162,6 +162,31 @@ public static partial class TacticalIntegration
     private sealed class BotState
     {
         public HumanState Human;
+        public double LastGameNoiseAt, SoundUntil;
+        public Vector3 LastGameNoisePosition;
+        public SoundAttention SoundAttention;
+        public int LastSoundSequence, LastSoundProbe;
+        public bool SoundPending;
+        private JourneyMemory? _journey;
+        public JourneyMemory Journey => _journey ??= new JourneyMemory();
+        public HashSet<string>? JourneyInventory;
+        private HashSet<string>? _journeySeenIds;
+        public HashSet<string> JourneySeenIds => _journeySeenIds ??= new HashSet<string>(StringComparer.Ordinal);
+        public double JourneyNextSample, JourneyLootSeenAt = double.NegativeInfinity;
+        public float JourneyFullness;
+        public int JourneyPoiCursor, ApproachVoxelCursor;
+        public int PoiApproachKey = -1, PoiAwaitNativeKey = -1;
+        public double NextPoiApproach, PoiAwaitNativeUntil;
+        public int JourneyIntervalLocation = -1;
+        public bool JourneyIntervalAmbiguous;
+        public double NextNativeLootPreference;
+        public int PreferredPointKey = -1;
+        public double PreferredPointExpires, NextPreferredPointSample;
+        public bool PreferredCacheObserved;
+        public double NextExitAvailabilitySample;
+        public IntPtr NativeLootPointer;
+        public double LastNativeExitArea = double.NegativeInfinity;
+        public double NextExitAreaSample;
         public double NextHuman;
         public Archetype AiArchetype;
         public NativeObjective AiPendingObjective;
@@ -319,6 +344,7 @@ public static partial class TacticalIntegration
         public double CommandUntil;
         public string CommandEnemy = "";
         public double NextHumanSpeech;
+        public double NextJourneyPreference;
         public double NextLocalMove;
         public int LocalMoverId = -1;
     }

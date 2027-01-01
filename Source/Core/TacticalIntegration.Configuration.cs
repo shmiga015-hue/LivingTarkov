@@ -28,6 +28,8 @@ public static partial class TacticalIntegration
             _targetFps = config.Bind("Performance", "Target FPS", 60, new ConfigDescription("Adaptive load shedding target; no change to the game's FPS cap.", new AcceptableValueRange<int>(30, 120)));
             _priorityScheduling = config.Bind("Performance", "World activity priority", true, "Prioritize NPCs with native activity anywhere on the map; preserve round-robin discovery. No distance-to-player culling.");
             BindHuman(config);
+            if (ReleaseFeatures.ExperimentalJourneys) BindJourneys(config);
+            BindGameSounds(config);
             _performanceDiagnostics = config.Bind("Performance", "Raid performance summary", false, "One aggregate timing summary at raid close. No extra files, no continuous logging.");
         }
         catch (Exception ex)

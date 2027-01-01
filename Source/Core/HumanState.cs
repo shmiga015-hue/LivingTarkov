@@ -15,7 +15,8 @@ internal enum HumanEvent
     LeaderChanged,
     GroupChanged,
     RouteFailed,
-    RouteArrived
+    RouteArrived,
+    GameNoise
 }
 
 internal struct HumanState
