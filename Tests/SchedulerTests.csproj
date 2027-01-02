@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Source/Core/ReleaseFeatures.cs" Link="ReleaseFeatures.cs" />
+    <Compile Include="../Source/Core/MapExitPolicy.cs" Link="MapExitPolicy.cs" />
+    <Compile Include="../Source/Core/GameSoundPolicy.cs" Link="GameSoundPolicy.cs" />
+    <Compile Include="../Source/Core/NativePacePolicy.cs" Link="NativePacePolicy.cs" />
+    <Compile Include="../Source/Core/ExitDiagnosticBudget.cs" Link="ExitDiagnosticBudget.cs" />
+    <Compile Include="../Source/Core/SoundReceiptEvidence.cs" Link="SoundReceiptEvidence.cs" />
+    <Compile Include="../Source/Core/CoreRouteSearch.cs" Link="CoreRouteSearch.cs" />
+    <Compile Include="../Source/Core/ConsumedCueWindow.cs" Link="ConsumedCueWindow.cs" />
+    <Compile Include="../Source/Core/VirtualCuePolicy.cs" Link="VirtualCuePolicy.cs" />
+    <Compile Include="../Source/Core/GraphApproachPolicy.cs" Link="GraphApproachPolicy.cs" />
+    <Compile Include="../Source/Core/GeometryStagePolicy.cs" Link="GeometryStagePolicy.cs" />
+    <Compile Include="../Source/Core/ExitPathEvidencePolicy.cs" Link="ExitPathEvidencePolicy.cs" />
+    <Compile Include="../Source/Core/OwnedAudioPolicy.cs" Link="OwnedAudioPolicy.cs" />
+    <Compile Include="../Source/Core/TeamCoordinationPolicy.cs" Link="TeamCoordinationPolicy.cs" />
+    <Compile Include="../Source/Core/AssignedPoiIndex.cs" Link="AssignedPoiIndex.cs" />
+    <Compile Include="../Source/Core/SearchEvidence.cs" Link="SearchEvidence.cs" />
+    <Compile Include="../Source/Core/WorldBudget.cs" Link="WorldBudget.cs" />
+    <Compile Include="../Source/Core/JourneyPolicy.cs" Link="JourneyPolicy.cs" />
+    <Compile Include="../Source/Core/HumanState.cs" Link="HumanState.cs" />
+    <Compile Include="../Source/Core/GoalSchedule.cs" Link="GoalSchedule.cs" />
+    <Compile Include="../Source/Core/ProfileRandom.cs" Link="ProfileRandom.cs" />
+    <Compile Include="../Source/Core/HistogramStatistics.cs" Link="HistogramStatistics.cs" />
+  </ItemGroup>
+</Project>
